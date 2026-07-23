@@ -1,0 +1,270 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load crispy_forms_tags %}
+{% load core_tags %}
+
+{% block title %}
+    {% if mode == "update" %}
+       ESSI Update {{ model_verbose_name|capfirst }}
+    {% else %}
+       ESSI Create {{ model_verbose_name|capfirst }}
+    {% endif %}
+{% endblock %}
+
+
+
+{% block content %}
+<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+<link href="https://cdnjs.cloudflare.com/ajax/libs/select2-bootstrap-5-theme/1.3.0/select2-bootstrap-5-theme.min.css" rel="stylesheet" />
+<style>
+    .select2-container--bootstrap-5 .select2-selection {
+        min-height: 38px;
+        border: 1px solid #ced4da;
+        border-radius: 0.375rem;
+    }
+
+    .select2-container--bootstrap-5 .select2-selection--single .select2-selection__rendered {
+        line-height: 36px;
+    }
+
+    .select2-container--bootstrap-5 .select2-selection--multiple .select2-selection__rendered {
+        line-height: 24px;
+    }
+
+    .select-search-wrapper {
+        position: relative;
+    }
+
+    .select-search-wrapper input {
+        position: relative;
+        z-index: 2;
+    }
+
+    .select-search-wrapper select {
+        position: relative;
+        z-index: 1;
+    }
+
+    .has-success .form-control {
+        border-color: #28a745;
+    }
+
+    .has-error .form-control {
+        border-color: #dc3545;
+    }
+
+    .help-block {
+        font-size: 0.875rem;
+        margin-top: 0.25rem;
+    }
+
+    /* Improve select appearance */
+    select.form-control {
+        background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='m6 8 4 4 4-4'/%3e%3c/svg%3e");
+        background-position: right 0.5rem center;
+        background-repeat: no-repeat;
+        background-size: 1.5em 1.5em;
+        padding-right: 2.5rem;
+        -webkit-appearance: none;
+        -moz-appearance: none;
+        appearance: none;
+    }
+</style>
+<div class="row gx-5 justify-content-center">
+    <div class="col-lg-9">
+        <div class="card mt-3">
+            <div class="card-body">
+                <section class="content-body p-xl-4">
+
+                    <h4 class="mb-3">
+                        {% if mode == "update" %}
+                            Update {{ model_verbose_name|capfirst }}
+                        {% else %}
+                            Create {{ model_verbose_name|capfirst }}
+                        {% endif %}
+                    </h4>
+
+                    <form method="post" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        {{ form|crispy }}
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fa fa-check"></i>
+                            {% if mode == "update" %}
+                                Update
+                            {% else %}
+                                Submit
+                            {% endif %}
+                        </button>
+                    </form>
+
+                </section>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Load jQuery first -->
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<!-- Then load Select2 -->
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+
+<script>
+// Wait for jQuery to be fully loaded
+if (typeof jQuery === 'undefined') {
+    console.error('jQuery is not loaded');
+} else {
+    console.log('jQuery version:', jQuery.fn.jquery);
+}
+
+// Check if Select2 is loaded
+if (typeof $.fn.select2 === 'undefined') {
+    console.error('Select2 is not loaded');
+} else {
+    console.log('Select2 is loaded');
+}
+
+jQuery(document).ready(function($) {
+    // Safe initialization with error handling
+    try {
+        // Initialize Select2 on all select fields
+        $('select').each(function() {
+            var $select = $(this);
+
+            // Only initialize if not already a Select2 element
+            if (!$select.hasClass('select2-hidden-accessible')) {
+                $select.select2({
+                    theme: 'bootstrap-5',
+                    width: '100%',
+                    placeholder: 'Select an option',
+                    allowClear: true,
+                    dropdownParent: $select.closest('.modal').length ? $select.closest('.modal') : document.body
+                });
+
+                console.log('Initialized Select2 on:', $select.attr('name'));
+            }
+        });
+    } catch (error) {
+        console.error('Error initializing Select2:', error);
+        // Fallback: use native search functionality
+        initializeNativeSearch();
+    }
+
+    function initializeNativeSearch() {
+        console.log('Using native search fallback');
+        // Add search functionality to all select fields with many options
+        $('select').each(function() {
+            var $select = $(this);
+            if ($select.find('option').length > 10) {
+                // Create search wrapper
+                var $wrapper = $('<div class="select-search-wrapper"></div>');
+                $select.wrap($wrapper);
+
+                // Add search input
+                var $search = $('<input type="text" class="form-control mb-2" placeholder="Type to search options..." />');
+                $search.insertBefore($select);
+
+                // Search functionality
+                $search.on('keyup', function() {
+                    var searchTerm = $(this).val().toLowerCase();
+                    var visibleOptions = 0;
+
+                    $select.find('option').each(function() {
+                        var $option = $(this);
+                        var text = $option.text().toLowerCase();
+                        if (text.indexOf(searchTerm) > -1 || $option.val() === '' || $option.is(':disabled')) {
+                            $option.show();
+                            visibleOptions++;
+                        } else {
+                            $option.hide();
+                        }
+                    });
+                });
+            }
+        });
+    }
+
+    // Auto-focus first field
+    $('form:first *:input[type!=hidden]:first').focus();
+
+    // Real-time validation
+    $('form').on('blur', 'input, select, textarea', function() {
+        validateField($(this));
+    });
+
+    function validateField($field) {
+        var value = $field.val();
+        // Use parent instead of form-group for Bootstrap 5
+        var $parent = $field.closest('.mb-3'); // Bootstrap 5 form group class
+
+        if ($parent.length === 0) {
+            $parent = $field.closest('.form-group'); // Fallback for Bootstrap 4
+        }
+
+        // Remove previous validation states
+        $parent.removeClass('has-success has-error is-valid is-invalid');
+        $parent.find('.help-block, .invalid-feedback').remove();
+
+        if ($field.attr('required') && !value) {
+            $parent.addClass('has-error');
+            $parent.append('<span class="help-block text-danger">This field is required.</span>');
+            return false;
+        }
+
+
+
+        $parent.addClass('has-success');
+        return true;
+    }
+
+    // Form submission validation
+    $('form').on('submit', function(e) {
+        var isValid = true;
+        $(this).find('input, select, textarea').each(function() {
+            if (!validateField($(this))) {
+                isValid = false;
+            }
+        });
+
+        if (!isValid) {
+            e.preventDefault();
+            // Scroll to first error
+            var $firstError = $('.has-error:first');
+            if ($firstError.length) {
+                $firstError.get(0).scrollIntoView({
+                    behavior: 'smooth',
+                    block: 'center'
+                });
+            }
+        }
+    });
+
+    // Dynamic field dependencies
+    function setupFieldDependencies() {
+        // Example: Show/hide fields based on selection
+        $('select[name="marital_status"]').on('change', function() {
+            var status = $(this).val();
+            if (status === 'married') {
+                $('.spouse-fields').show();
+            } else {
+                $('.spouse-fields').hide();
+            }
+        });
+
+        // Example: Auto-format CNIC
+        $('input[name="cnic"]').on('input', function() {
+            var value = $(this).val().replace(/\D/g, '');
+            if (value.length > 5) {
+                value = value.substring(0, 5) + '-' + value.substring(5, 12);
+            }
+            if (value.length > 13) {
+                value = value.substring(0, 13) + '-' + value.substring(13, 14);
+            }
+            $(this).val(value.substring(0, 15));
+            validateField($(this));
+        });
+    }
+
+    setupFieldDependencies();
+});
+</script>
+{% endblock %}

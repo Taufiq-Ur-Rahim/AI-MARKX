@@ -1,0 +1,72 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load crispy_forms_tags %}
+{% load core_tags %}
+
+{% block subtitle %} Profile {% if object %}{{ object }}{% else %}Update {% endif %}{% endblock %}
+
+
+{% block content_head_title %}
+    Profile: {% if object %}{{ object }}{% endif %}
+{% endblock %}
+
+
+
+{% block content %}
+
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card p-4">
+                <div class="card-body">
+
+                    <div class="mb-2 text-center">
+                        <img alt="profile-img" src="{{ form.instance.profile_image|image_or_placeholder:"100" }}"
+                             style='height: 150px;width: 150px;' class="rounded-circle">
+                    </div>
+
+                    <form method="post" enctype="multipart/form-data">
+
+                        {% csrf_token %}
+                        {{ form|crispy }}
+
+                        <button type="submit" class="fld-submit-btn">
+                            Submit
+                        </button>
+                    </form>
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const roleField = document.getElementById("id_role");
+    const zoneInput = document.getElementById("id_zone");
+
+    if (!roleField || !zoneInput) return;
+
+    // Find wrapper div (crispy puts it usually in closest div)
+    const zoneWrapper = zoneInput.closest("div");
+
+    function toggleZone() {
+        const selectedRole = roleField.value;
+
+        if (selectedRole === "deputy_directorareas" || selectedRole === "assistant_director") {
+            zoneWrapper.style.display = "block";
+        } else {
+            zoneWrapper.style.display = "none";
+        }
+    }
+
+    // run on load
+    toggleZone();
+
+    // run on change
+    roleField.addEventListener("change", toggleZone);
+});
+</script>
+
+
+{% endblock %}

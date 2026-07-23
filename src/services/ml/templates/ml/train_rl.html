@@ -1,0 +1,157 @@
+<!-- src/services/ml/templates/ml/train_rl.html -->
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}AI-MARKX | Load RL Models{% endblock %}
+{% block heading %}Reinforcement Learning Models{% endblock %}
+{% block subheading %}Load Pre-trained RL Agents{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-8 mx-auto">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-5">
+                <div class="text-center mb-4">
+                    <i class="fa fa-chess-queen fa-3x text-warning mb-3"></i>
+                    <h4>Load Reinforcement Learning Models</h4>
+                    <p class="text-muted">
+                        Load pre-trained RL agents from your notebooks. Instant!
+                    </p>
+                </div>
+
+                <div class="alert alert-info">
+                    <i class="fa fa-info-circle me-2"></i>
+                    <strong>What gets loaded:</strong>
+                    <ul class="mb-0 mt-2">
+                        <li><i class="fa fa-check text-success me-2"></i>DQN Agent <code>(dqn_model.pth)</code></li>
+                        <li><i class="fa fa-check text-success me-2"></i>Q-Learning Agent <code>(q_learning_model.pkl)</code></li>
+                        <li><i class="fa fa-check text-success me-2"></i>Model metadata and metrics</li>
+                    </ul>
+                </div>
+
+                <div class="mt-4">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="card bg-light">
+                                <div class="card-body text-center">
+                                    <i class="fa fa-brain fa-2x text-primary mb-2"></i>
+                                    <h6>DQN Agent</h6>
+                                    <small class="text-muted">Deep Q-Network</small>
+                                    <div class="mt-2">
+                                        <span class="badge bg-success">Pre-trained</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="card bg-light">
+                                <div class="card-body text-center">
+                                    <i class="fa fa-chess-queen fa-2x text-warning mb-2"></i>
+                                    <h6>Q-Learning Agent</h6>
+                                    <small class="text-muted">Tabular Q-Learning</small>
+                                    <div class="mt-2">
+                                        <span class="badge bg-success">Pre-trained</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-4">
+                    <form method="POST" action="{% url 'ml:train_rl' %}">
+                        {% csrf_token %}
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-warning btn-lg">
+                                <i class="fa fa-play me-2"></i>Load RL Models
+                            </button>
+                            <a href="{% url 'ml:rl_dashboard' %}" class="btn btn-outline-secondary">
+                                <i class="fa fa-eye me-2"></i>View RL Dashboard
+                            </a>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="mt-4">
+                    <div class="alert alert-warning">
+                        <i class="fa fa-exclamation-triangle me-2"></i>
+                        <strong>Note:</strong> This loads models from your notebooks.
+                        <br>
+                        <small>Make sure <code>dqn_model.pth</code> exists in the <code>models/</code> folder.</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- RL Info -->
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-transparent border-0">
+                <h5 class="mb-0"><i class="fa fa-info-circle me-2"></i>RL Agent Details</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-4">
+                        <div class="text-center p-3 border rounded">
+                            <i class="fa fa-user fa-2x text-primary mb-2"></i>
+                            <h6>State Space</h6>
+                            <small class="text-muted">5 dimensions</small>
+                            <ul class="list-unstyled mt-2 small">
+                                <li>• Recency</li>
+                                <li>• Frequency</li>
+                                <li>• Monetary</li>
+                                <li>• PC1</li>
+                                <li>• PC2</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="text-center p-3 border rounded">
+                            <i class="fa fa-gavel fa-2x text-warning mb-2"></i>
+                            <h6>Action Space</h6>
+                            <small class="text-muted">3 actions</small>
+                            <ul class="list-unstyled mt-2 small">
+                                <li>• No Action</li>
+                                <li>• 10% Discount</li>
+                                <li>• Free Trial</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="text-center p-3 border rounded">
+                            <i class="fa fa-gem fa-2x text-success mb-2"></i>
+                            <h6>Reward</h6>
+                            <small class="text-muted">Net Profit</small>
+                            <ul class="list-unstyled mt-2 small">
+                                <li>• Revenue - Cost</li>
+                                <li>• Customer Lifetime Value</li>
+                                <li>• Action Optimization</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .stats-card {
+        transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .stats-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 0.5rem 1.5rem rgba(0,0,0,0.1) !important;
+    }
+    .stats-icon {
+        width: 48px;
+        height: 48px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+</style>
+{% endblock %}

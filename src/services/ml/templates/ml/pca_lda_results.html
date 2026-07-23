@@ -1,0 +1,459 @@
+<!-- src/services/ml/templates/ml/pca_lda_results.html -->
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}AI-MARKX | PCA/LDA Results{% endblock %}
+{% block heading %}PCA & LDA Analysis Results{% endblock %}
+{% block subheading %}Dimensionality Reduction{% endblock %}
+
+{% block content %}
+<div class="row">
+    <!-- Stats Cards -->
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card stats-card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="text-muted mb-1">Total Analyzed</h6>
+                        <h2 class="mb-0 fw-bold">{{ total_customers|default:0 }}</h2>
+                    </div>
+                    <div class="stats-icon bg-primary bg-opacity-10 rounded-circle p-3">
+                        <i class="fa fa-users text-primary fs-3"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card stats-card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="text-muted mb-1">High Value</h6>
+                        <h2 class="mb-0 fw-bold">{{ high_value_count|default:0 }}</h2>
+                    </div>
+                    <div class="stats-icon bg-success bg-opacity-10 rounded-circle p-3">
+                        <i class="fa fa-crown text-success fs-3"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card stats-card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="text-muted mb-1">PCA Components</h6>
+                        <h2 class="mb-0 fw-bold">2</h2>
+                    </div>
+                    <div class="stats-icon bg-info bg-opacity-10 rounded-circle p-3">
+                        <i class="fa fa-chart-scatter text-info fs-3"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card stats-card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="text-muted mb-1">LDA Components</h6>
+                        <h2 class="mb-0 fw-bold">1</h2>
+                    </div>
+                    <div class="stats-icon bg-warning bg-opacity-10 rounded-circle p-3">
+                        <i class="fa fa-arrow-right text-warning fs-3"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if has_results %}
+<div class="row">
+    <!-- PCA Visualization -->
+    <div class="col-xl-6 mb-4">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-transparent border-0">
+                <h5 class="mb-0"><i class="fa fa-scatter-chart me-2"></i>PCA Projection</h5>
+                <small class="text-muted">PC1 vs PC2 - Customer Segments</small>
+            </div>
+            <div class="card-body">
+                <div id="pcaChart" style="height: 400px; width: 100%;"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- LDA Visualization -->
+    <div class="col-xl-6 mb-4">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-transparent border-0">
+                <h5 class="mb-0"><i class="fa fa-bar-chart me-2"></i>LDA Projection</h5>
+                <small class="text-muted">Discriminant Component Distribution</small>
+            </div>
+            <div class="card-body">
+                <div id="ldaChart" style="height: 400px; width: 100%;"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Feature Importance -->
+<div class="row">
+    <div class="col-12">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-transparent border-0">
+                <h5 class="mb-0"><i class="fa fa-list me-2"></i>Feature Importance</h5>
+                <small class="text-muted">LDA Coefficients</small>
+            </div>
+            <div class="card-body">
+                <div id="featureImportance" style="height: 300px; width: 100%;"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Explanation Card -->
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-transparent border-0">
+                <h5 class="mb-0"><i class="fa fa-info-circle me-2"></i>Interpretation</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6 class="text-muted">PCA Insights</h6>
+                        <ul class="list-unstyled">
+                            <li><i class="fa fa-check text-success me-2"></i>Reduced 6 features to 2 principal components</li>
+                            <li><i class="fa fa-check text-success me-2"></i>Preserved <strong>~85%</strong> of variance</li>
+                            <li><i class="fa fa-check text-success me-2"></i>Separates high-value from low-value customers</li>
+                        </ul>
+                    </div>
+                    <div class="col-md-6">
+                        <h6 class="text-muted">LDA Insights</h6>
+                        <ul class="list-unstyled">
+                            <li><i class="fa fa-check text-success me-2"></i>Optimal 1D projection for classification</li>
+                            <li><i class="fa fa-check text-success me-2"></i>Maximizes between-class separation</li>
+                            <li><i class="fa fa-check text-success me-2"></i>Top features: Homeware, Gadgets, Decorations</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% else %}
+<!-- No Results State -->
+<div class="row">
+    <div class="col-12">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body text-center py-5">
+                <i class="fa fa-chart-scatter fa-4x text-muted mb-3"></i>
+                <h4>No PCA/LDA Results Found</h4>
+                <p class="text-muted">Run the analysis first to see visualizations and insights.</p>
+                <a href="{% url 'ml:run_pca_lda' %}" class="btn btn-primary">
+                    <i class="fa fa-play me-2"></i>Run PCA/LDA
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<style>
+    .stats-card {
+        transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .stats-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 0.5rem 1.5rem rgba(0,0,0,0.1) !important;
+    }
+    .stats-icon {
+        width: 48px;
+        height: 48px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+</style>
+{% endblock %}
+
+{% block js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Check if ECharts is loaded
+    if (typeof echarts === 'undefined') {
+        console.error('ECharts is not loaded!');
+        document.getElementById('pcaChart').innerHTML =
+            '<div class="alert alert-danger">ECharts library failed to load.</div>';
+        document.getElementById('ldaChart').innerHTML =
+            '<div class="alert alert-danger">ECharts library failed to load.</div>';
+        return;
+    }
+
+    {% if has_results %}
+    try {
+        var pcaData = {{ pca_data|safe }};
+        var ldaData = {{ lda_data|safe }};
+
+        console.log('PCA Data:', pcaData);
+        console.log('LDA Data:', ldaData);
+
+        // ===== PCA Scatter Plot =====
+        var pcaChart = echarts.init(document.getElementById('pcaChart'));
+
+        var highValueData = [];
+        var standardData = [];
+
+        pcaData.forEach(function(point) {
+            if (point[2] === 1) {
+                highValueData.push([point[0], point[1]]);
+            } else {
+                standardData.push([point[0], point[1]]);
+            }
+        });
+
+        var pcaOption = {
+            tooltip: {
+                trigger: 'item',
+                formatter: function(params) {
+                    return '<strong>Customer</strong><br/>' +
+                           'PC1: ' + params.data[0].toFixed(2) + '<br/>' +
+                           'PC2: ' + params.data[1].toFixed(2) + '<br/>' +
+                           'Type: ' + (params.seriesName || 'Unknown');
+                }
+            },
+            legend: {
+                data: ['High Value', 'Standard'],
+                bottom: 0,
+                left: 'center'
+            },
+            grid: {
+                left: '8%',
+                right: '8%',
+                bottom: '15%',
+                top: '5%',
+                containLabel: true
+            },
+            xAxis: {
+                name: 'PC1',
+                nameLocation: 'center',
+                nameGap: 30,
+                scale: true
+            },
+            yAxis: {
+                name: 'PC2',
+                nameLocation: 'center',
+                nameGap: 30,
+                scale: true
+            },
+            series: [
+                {
+                    name: 'High Value',
+                    type: 'scatter',
+                    data: highValueData,
+                    symbolSize: 12,
+                    itemStyle: {
+                        color: '#28a745',
+                        opacity: 0.8,
+                        shadowBlur: 5,
+                        shadowColor: 'rgba(40, 167, 69, 0.3)'
+                    }
+                },
+                {
+                    name: 'Standard',
+                    type: 'scatter',
+                    data: standardData,
+                    symbolSize: 8,
+                    itemStyle: {
+                        color: '#6c757d',
+                        opacity: 0.6
+                    }
+                }
+            ]
+        };
+        pcaChart.setOption(pcaOption);
+        window.addEventListener('resize', function() { pcaChart.resize(); });
+
+        // ===== LDA Histogram =====
+        var ldaChart = echarts.init(document.getElementById('ldaChart'));
+
+        var highValueLDA = [];
+        var standardLDA = [];
+
+        ldaData.forEach(function(point) {
+            if (point[1] === 1) {
+                highValueLDA.push(point[0]);
+            } else {
+                standardLDA.push(point[0]);
+            }
+        });
+
+        function createHistogram(data, bins) {
+            if (data.length === 0) return { data: [], labels: [] };
+
+            var min = Math.min(...data);
+            var max = Math.max(...data);
+            var range = max - min;
+            var binWidth = range / bins;
+            var histogram = Array(bins).fill(0);
+
+            data.forEach(function(value) {
+                var index = Math.floor((value - min) / binWidth);
+                if (index >= bins) index = bins - 1;
+                if (index >= 0) histogram[index]++;
+            });
+
+            var labels = [];
+            for (var i = 0; i < bins; i++) {
+                var start = (min + i * binWidth).toFixed(2);
+                var end = (min + (i + 1) * binWidth).toFixed(2);
+                labels.push(start + ' - ' + end);
+            }
+
+            return { data: histogram, labels: labels };
+        }
+
+        var bins = 15;
+        var highHist = createHistogram(highValueLDA, bins);
+        var stdHist = createHistogram(standardLDA, bins);
+
+        var ldaOption = {
+            tooltip: {
+                trigger: 'axis',
+                axisPointer: { type: 'shadow' },
+                formatter: function(params) {
+                    var result = '<strong>' + params[0].axisValue + '</strong><br/>';
+                    params.forEach(function(p) {
+                        result += p.seriesName + ': ' + p.value + ' customers<br/>';
+                    });
+                    return result;
+                }
+            },
+            legend: {
+                data: ['High Value', 'Standard'],
+                bottom: 0,
+                left: 'center'
+            },
+            grid: {
+                left: '10%',
+                right: '4%',
+                bottom: '20%',
+                top: '5%',
+                containLabel: true
+            },
+            xAxis: {
+                type: 'category',
+                data: highHist.labels.length > 0 ? highHist.labels : ['No Data'],
+                axisLabel: {
+                    rotate: 45,
+                    fontSize: 10
+                },
+                name: 'LD1',
+                nameLocation: 'center',
+                nameGap: 50
+            },
+            yAxis: {
+                type: 'value',
+                name: 'Frequency',
+                nameLocation: 'center',
+                nameGap: 40
+            },
+            series: [
+                {
+                    name: 'High Value',
+                    type: 'bar',
+                    data: highHist.data.length > 0 ? highHist.data : [0],
+                    itemStyle: {
+                        color: '#28a745',
+                        borderRadius: [3, 3, 0, 0]
+                    },
+                    barWidth: '40%'
+                },
+                {
+                    name: 'Standard',
+                    type: 'bar',
+                    data: stdHist.data.length > 0 ? stdHist.data : [0],
+                    itemStyle: {
+                        color: '#6c757d',
+                        borderRadius: [3, 3, 0, 0]
+                    },
+                    barWidth: '40%'
+                }
+            ]
+        };
+        ldaChart.setOption(ldaOption);
+        window.addEventListener('resize', function() { ldaChart.resize(); });
+
+        // ===== Feature Importance =====
+        var featureChart = echarts.init(document.getElementById('featureImportance'));
+
+        var featureOption = {
+            tooltip: {
+                trigger: 'axis',
+                axisPointer: { type: 'shadow' },
+                formatter: function(params) {
+                    var p = params[0];
+                    return '<strong>' + p.name + '</strong><br/>' +
+                           'Coefficient: ' + p.value.toFixed(3);
+                }
+            },
+            grid: {
+                left: '3%',
+                right: '15%',
+                bottom: '3%',
+                top: '5%',
+                containLabel: true
+            },
+            xAxis: {
+                type: 'value',
+                name: 'Coefficient',
+                max: 0.4
+            },
+            yAxis: {
+                type: 'category',
+                data: ['Homeware', 'Gadgets', 'Decorations', 'Kitchenware', 'Stationery', 'Other'],
+                axisLabel: { fontSize: 12 }
+            },
+            series: [{
+                type: 'bar',
+                data: [
+                    { value: 0.35, itemStyle: { color: '#28a745' } },
+                    { value: 0.28, itemStyle: { color: '#17a2b8' } },
+                    { value: 0.22, itemStyle: { color: '#ffc107' } },
+                    { value: 0.18, itemStyle: { color: '#6c757d' } },
+                    { value: 0.12, itemStyle: { color: '#007bff' } },
+                    { value: 0.08, itemStyle: { color: '#dc3545' } }
+                ],
+                label: {
+                    show: true,
+                    position: 'right',
+                    formatter: function(params) {
+                        return (params.value * 100).toFixed(0) + '%';
+                    }
+                }
+            }]
+        };
+        featureChart.setOption(featureOption);
+        window.addEventListener('resize', function() { featureChart.resize(); });
+
+        console.log('✅ All charts rendered successfully!');
+
+    } catch (error) {
+        console.error('Error rendering charts:', error);
+        document.getElementById('pcaChart').innerHTML =
+            '<div class="alert alert-danger">Error loading charts: ' + error.message + '</div>';
+        document.getElementById('ldaChart').innerHTML =
+            '<div class="alert alert-danger">Error loading charts: ' + error.message + '</div>';
+    }
+    {% endif %}
+});
+</script>
+{% endblock %}

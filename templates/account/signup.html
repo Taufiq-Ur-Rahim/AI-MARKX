@@ -1,0 +1,383 @@
+<!-- templates/account/signup.html -->
+{% extends 'base_clean.html' %}
+{% load static %}
+{% load i18n %}
+{% load crispy_forms_tags %}
+
+{% block title %}AI-MARKX | Create Account{% endblock %}
+
+{% block content %}
+<div class="auth-container">
+    <div class="auth-card">
+        <!-- Logo -->
+        <div class="auth-logo text-center">
+            <a href="{% url 'ml:dashboard' %}">
+                <img src="{% static 'dashboard/images/logo/logo.png' %}" alt="AI-MARKX" class="logo-img">
+            </a>
+            <h3 class="mt-3">Create Account</h3>
+            <p class="text-muted">Join AI-MARKX for intelligent customer analysis</p>
+        </div>
+
+        <!-- Signup Form -->
+        <form method="POST" action="{% url 'account_signup' %}" id="signup_form">
+            {% csrf_token %}
+            
+            {% if form.errors %}
+            <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                <i class="fa fa-exclamation-circle me-2"></i>
+                Please fix the errors below.
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+            {% endif %}
+
+            <div class="mb-3">
+                <label for="id_username" class="form-label fw-semibold">
+                    <i class="fa fa-user me-2 text-muted"></i>Username
+                </label>
+                <input type="text" name="username" id="id_username" class="form-control" 
+                       placeholder="Choose a username" required autofocus>
+                {% if form.username.errors %}
+                <div class="text-danger small mt-1">{{ form.username.errors.0 }}</div>
+                {% endif %}
+            </div>
+
+            <div class="mb-3">
+                <label for="id_email" class="form-label fw-semibold">
+                    <i class="fa fa-envelope me-2 text-muted"></i>Email Address
+                </label>
+                <input type="email" name="email" id="id_email" class="form-control" 
+                       placeholder="Enter your email address" required>
+                {% if form.email.errors %}
+                <div class="text-danger small mt-1">{{ form.email.errors.0 }}</div>
+                {% endif %}
+            </div>
+
+            <div class="mb-3">
+                <label for="id_password1" class="form-label fw-semibold">
+                    <i class="fa fa-lock me-2 text-muted"></i>Password
+                </label>
+                <div class="position-relative">
+                    <input type="password" name="password1" id="id_password1" class="form-control" 
+                           placeholder="Create a strong password" required>
+                    <button type="button" class="btn btn-link position-absolute end-0 top-0 text-muted" 
+                            onclick="togglePassword('id_password1', 'toggleIcon1')" style="padding: 0.6rem 1rem;">
+                        <i class="fa fa-eye" id="toggleIcon1"></i>
+                    </button>
+                </div>
+                {% if form.password1.errors %}
+                <div class="text-danger small mt-1">{{ form.password1.errors.0 }}</div>
+                {% endif %}
+                <small class="text-muted d-block mt-1">
+                    <i class="fa fa-info-circle me-1"></i>Password must be at least 8 characters
+                </small>
+            </div>
+
+            <div class="mb-4">
+                <label for="id_password2" class="form-label fw-semibold">
+                    <i class="fa fa-check-circle me-2 text-muted"></i>Confirm Password
+                </label>
+                <div class="position-relative">
+                    <input type="password" name="password2" id="id_password2" class="form-control" 
+                           placeholder="Confirm your password" required>
+                    <button type="button" class="btn btn-link position-absolute end-0 top-0 text-muted" 
+                            onclick="togglePassword('id_password2', 'toggleIcon2')" style="padding: 0.6rem 1rem;">
+                        <i class="fa fa-eye" id="toggleIcon2"></i>
+                    </button>
+                </div>
+                {% if form.password2.errors %}
+                <div class="text-danger small mt-1">{{ form.password2.errors.0 }}</div>
+                {% endif %}
+            </div>
+
+            <div class="mb-4 form-check">
+                <input type="checkbox" name="terms" id="id_terms" class="form-check-input" required>
+                <label for="id_terms" class="form-check-label">
+                    I agree to the <a href="#" class="text-decoration-none">Terms of Service</a> and 
+                    <a href="#" class="text-decoration-none">Privacy Policy</a>
+                </label>
+            </div>
+
+            {% if redirect_field_value %}
+                <input type="hidden" name="{{ redirect_field_name }}" value="{{ redirect_field_value }}">
+            {% endif %}
+
+            <button type="submit" class="btn btn-primary w-100 btn-signup">
+                <i class="fa fa-user-plus me-2"></i>Create Account
+            </button>
+        </form>
+
+        <!-- Divider -->
+        <div class="divider">
+            <span>Or continue with</span>
+        </div>
+
+        <!-- Login Link -->
+        <div class="auth-footer text-center">
+            <p class="text-muted">
+                Already have an account? <a href="{% url 'account_login' %}" class="fw-semibold">Sign In</a>
+            </p>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* ===== AUTH CONTAINER ===== */
+    .auth-container {
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+        background: linear-gradient(135deg, #f5f7fa 0%, #e9edf5 100%);
+    }
+
+    /* ===== AUTH CARD ===== */
+    .auth-card {
+        background: #ffffff;
+        border-radius: 20px;
+        padding: 45px 40px;
+        max-width: 440px;
+        width: 100%;
+        box-shadow: 0 20px 60px rgba(33, 51, 75, 0.12);
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .auth-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 30px 80px rgba(33, 51, 75, 0.15);
+    }
+
+    /* ===== LOGO ===== */
+    .logo-img {
+        height: 50px;
+        width: auto;
+    }
+
+    .auth-logo h3 {
+        color: #21334B;
+        font-weight: 700;
+        font-size: 24px;
+    }
+
+    .auth-logo p {
+        font-size: 14px;
+        color: #6c757d;
+    }
+
+    /* ===== FORM ===== */
+    .form-control {
+        border-radius: 10px;
+        padding: 12px 16px;
+        border: 2px solid #e9ecef;
+        font-size: 14px;
+        transition: all 0.3s ease;
+    }
+
+    .form-control:focus {
+        border-color: #21334B;
+        box-shadow: 0 0 0 0.2rem rgba(33, 51, 75, 0.15);
+    }
+
+    .form-label {
+        font-size: 14px;
+        color: #495057;
+        margin-bottom: 6px;
+    }
+
+    .form-check-input:checked {
+        background-color: #21334B;
+        border-color: #21334B;
+    }
+
+    /* ===== SIGNUP BUTTON ===== */
+    .btn-signup {
+        background: linear-gradient(135deg, #21334B 0%, #2a405c 100%);
+        border: none;
+        border-radius: 10px;
+        padding: 13px;
+        font-weight: 600;
+        font-size: 16px;
+        transition: all 0.3s ease;
+    }
+
+    .btn-signup:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(33, 51, 75, 0.35);
+        background: linear-gradient(135deg, #2a405c 0%, #21334B 100%);
+    }
+
+    .btn-signup:active {
+        transform: translateY(0);
+    }
+
+    /* ===== DIVIDER ===== */
+    .divider {
+        display: flex;
+        align-items: center;
+        margin: 25px 0 20px;
+    }
+
+    .divider::before,
+    .divider::after {
+        content: '';
+        flex: 1;
+        height: 1px;
+        background: #e9ecef;
+    }
+
+    .divider span {
+        padding: 0 15px;
+        font-size: 13px;
+        color: #adb5bd;
+        font-weight: 500;
+    }
+
+    /* ===== SOCIAL LOGIN ===== */
+    .social-login .btn {
+        border-radius: 10px;
+        padding: 11px;
+        font-size: 14px;
+        font-weight: 500;
+        border: 2px solid #e9ecef;
+        transition: all 0.3s ease;
+    }
+
+    .social-login .btn:hover {
+        background: #f8f9fa;
+        border-color: #dee2e6;
+        transform: translateY(-1px);
+    }
+
+    .social-login .btn i {
+        font-size: 18px;
+    }
+
+    /* ===== AUTH FOOTER ===== */
+    .auth-footer {
+        margin-top: 25px;
+        padding-top: 20px;
+        border-top: 1px solid #f0f0f0;
+    }
+
+    .auth-footer a {
+        color: #21334B;
+        text-decoration: none;
+        transition: color 0.2s ease;
+    }
+
+    .auth-footer a:hover {
+        color: #2a405c;
+        text-decoration: underline;
+    }
+
+    /* ===== ALERT ===== */
+    .alert {
+        border-radius: 10px;
+        font-size: 14px;
+        border: none;
+    }
+
+    .alert-danger {
+        background: #fef2f2;
+        color: #dc3545;
+    }
+
+    .text-danger {
+        color: #dc3545 !important;
+        font-size: 12px;
+    }
+
+    /* ===== TOGGLE PASSWORD ===== */
+    .btn-link {
+        text-decoration: none;
+        color: #adb5bd;
+    }
+
+    .btn-link:hover {
+        color: #21334B;
+    }
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 480px) {
+        .auth-card {
+            padding: 30px 20px;
+        }
+        
+        .auth-logo h3 {
+            font-size: 20px;
+        }
+        
+        .btn-signup {
+            font-size: 14px;
+        }
+    }
+</style>
+
+<script>
+    // Toggle password visibility
+    function togglePassword(inputId, iconId) {
+        var passwordInput = document.getElementById(inputId);
+        var toggleIcon = document.getElementById(iconId);
+        
+        if (passwordInput.type === 'password') {
+            passwordInput.type = 'text';
+            toggleIcon.className = 'fa fa-eye-slash';
+        } else {
+            passwordInput.type = 'password';
+            toggleIcon.className = 'fa fa-eye';
+        }
+    }
+
+    // Password strength indicator (optional)
+    document.addEventListener('DOMContentLoaded', function() {
+        var passwordInput = document.getElementById('id_password1');
+        if (passwordInput) {
+            passwordInput.addEventListener('input', function() {
+                var strength = getPasswordStrength(this.value);
+                var strengthText = document.getElementById('passwordStrength');
+                if (!strengthText) {
+                    var text = document.createElement('small');
+                    text.id = 'passwordStrength';
+                    text.className = 'd-block mt-1';
+                    this.parentNode.parentNode.appendChild(text);
+                }
+                var strengthEl = document.getElementById('passwordStrength');
+                if (strengthEl) {
+                    if (this.value.length === 0) {
+                        strengthEl.textContent = '';
+                        strengthEl.className = 'd-block mt-1';
+                    } else {
+                        strengthEl.textContent = 'Strength: ' + strength.label;
+                        strengthEl.className = 'd-block mt-1 ' + strength.color;
+                    }
+                }
+            });
+        }
+
+        function getPasswordStrength(password) {
+            var strength = { label: 'Weak', color: 'text-danger' };
+            if (password.length >= 8) {
+                if (password.match(/[a-z]/) && password.match(/[A-Z]/) && password.match(/[0-9]/)) {
+                    strength = { label: 'Strong', color: 'text-success' };
+                } else if (password.match(/[a-z]/) && password.match(/[0-9]/)) {
+                    strength = { label: 'Medium', color: 'text-warning' };
+                }
+            }
+            return strength;
+        }
+    });
+
+    // Auto-dismiss alerts
+    document.addEventListener('DOMContentLoaded', function() {
+        var alerts = document.querySelectorAll('.alert');
+        alerts.forEach(function(alert) {
+            setTimeout(function() {
+                var closeBtn = alert.querySelector('.btn-close');
+                if (closeBtn) {
+                    closeBtn.click();
+                }
+            }, 5000);
+        });
+    });
+</script>
+{% endblock %}

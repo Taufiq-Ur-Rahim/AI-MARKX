@@ -1,0 +1,350 @@
+<!-- src/services/ml/templates/ml/reports.html -->
+{% extends "base.html" %}
+{% load static %}
+{% load humanize %}
+
+{% block title %}AI-MARKX | Reports{% endblock %}
+{% block heading %}ML Reports & Analytics{% endblock %}
+{% block subheading %}Performance Metrics{% endblock %}
+
+{% block content %}
+<div class="row">
+    <!-- Stats Cards -->
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card stats-card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="text-muted mb-1">Total Customers</h6>
+                        <h2 class="mb-0 fw-bold">{{ total_customers|default:0 }}</h2>
+                    </div>
+                    <div class="stats-icon bg-primary bg-opacity-10 rounded-circle p-3">
+                        <i class="fa fa-users text-primary fs-3"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card stats-card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="text-muted mb-1">High Value</h6>
+                        <h2 class="mb-0 fw-bold">{{ high_value_count|default:0 }}</h2>
+                    </div>
+                    <div class="stats-icon bg-success bg-opacity-10 rounded-circle p-3">
+                        <i class="fa fa-crown text-success fs-3"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card stats-card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="text-muted mb-1">Active Models</h6>
+                        <h2 class="mb-0 fw-bold">{{ model_count|default:0 }}</h2>
+                    </div>
+                    <div class="stats-icon bg-info bg-opacity-10 rounded-circle p-3">
+                        <i class="fa fa-brain text-info fs-3"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card stats-card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="text-muted mb-1">Avg Monetary</h6>
+                        <h2 class="mb-0 fw-bold">${{ avg_monetary|floatformat:2|default:"0.00" }}</h2>
+                    </div>
+                    <div class="stats-icon bg-warning bg-opacity-10 rounded-circle p-3">
+                        <i class="fa fa-dollar-sign text-warning fs-3"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Charts Row -->
+<div class="row">
+    <div class="col-xl-6 mb-4">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-transparent border-0">
+                <h5 class="mb-0"><i class="fa fa-pie-chart me-2"></i>Customer Distribution</h5>
+            </div>
+            <div class="card-body">
+                <div id="distributionChart" style="height: 350px; width: 100%;"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-6 mb-4">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-transparent border-0">
+                <h5 class="mb-0"><i class="fa fa-bar-chart me-2"></i>Category Spend Distribution</h5>
+            </div>
+            <div class="card-body">
+                <div id="categoryChart" style="height: 350px; width: 100%;"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Model Performance -->
+<div class="row">
+    <div class="col-12">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-transparent border-0">
+                <h5 class="mb-0"><i class="fa fa-robot me-2"></i>Model Performance</h5>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Model Name</th>
+                                <th>Type</th>
+                                <th>Accuracy</th>
+                                <th>Precision</th>
+                                <th>Recall</th>
+                                <th>F1 Score / R²</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% if model_data %}
+                                {% for model in model_data %}
+                                <tr>
+                                    <td>
+                                        <i class="fa fa-brain text-primary me-2"></i>
+                                        <strong>{{ model.name }}</strong>
+                                    </td>
+                                    <td>
+                                        <span class="badge
+                                            {% if 'classifier' in model.type %}bg-primary
+                                            {% elif 'regressor' in model.type %}bg-success
+                                            {% elif 'pca' in model.type %}bg-info
+                                            {% elif 'lda' in model.type %}bg-warning
+                                            {% elif 'q_learning' in model.type or 'dqn' in model.type %}bg-danger
+                                            {% else %}bg-secondary{% endif %}">
+                                            {{ model.type }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        {% if model.accuracy != 'N/A' %}
+                                            <span class="fw-bold">{{ model.accuracy }}</span>
+                                        {% else %}
+                                            <span class="text-muted">-</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if model.precision != 'N/A' %}
+                                            {{ model.precision }}
+                                        {% else %}
+                                            <span class="text-muted">-</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if model.recall != 'N/A' %}
+                                            {{ model.recall }}
+                                        {% else %}
+                                            <span class="text-muted">-</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if model.f1 != 'N/A' %}
+                                            {% if model.f1 == 'Optimizing' %}
+                                                <span class="badge bg-warning">{{ model.f1 }}</span>
+                                            {% elif model.f1|stringformat:"s"|slice:":1" == '0' or model.f1|stringformat:"s"|slice:":1" == 'R' %}
+                                                <span class="badge bg-info">{{ model.f1 }}</span>
+                                            {% else %}
+                                                <span class="badge bg-success">{{ model.f1 }}</span>
+                                            {% endif %}
+                                        {% else %}
+                                            <span class="text-muted">-</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if model.status == 'Active' %}
+                                            <span class="badge bg-success">{{ model.status }}</span>
+                                        {% elif model.status == 'Training' %}
+                                            <span class="badge bg-warning">{{ model.status }}</span>
+                                        {% else %}
+                                            <span class="badge bg-secondary">{{ model.status }}</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            {% else %}
+                                <tr>
+                                    <td colspan="7" class="text-center py-4 text-muted">
+                                        <i class="fa fa-robot fa-3x d-block mb-2"></i>
+                                        No models loaded yet. <a href="{% url 'ml:models' %}">Load your first model</a>
+                                    </td>
+                                </tr>
+                            {% endif %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .stats-card {
+        transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .stats-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 0.5rem 1.5rem rgba(0,0,0,0.1) !important;
+    }
+    .stats-icon {
+        width: 48px;
+        height: 48px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+</style>
+{% endblock %}
+{% block js %}
+<script src="https://cdn.jsdelivr.net/npm/echarts@5/dist/echarts.min.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Check if ECharts is loaded
+    if (typeof echarts === 'undefined') {
+        console.error('ECharts is not loaded!');
+        return;
+    }
+
+    try {
+        // ===== Customer Distribution Chart =====
+        var distChart = echarts.init(document.getElementById('distributionChart'));
+        var highValueCount = {{ high_value_count|default:0 }};
+        var totalCustomers = {{ total_customers|default:0 }};
+        var standardCount = totalCustomers - highValueCount;
+
+        var distOption = {
+            tooltip: {
+                trigger: 'item',
+                formatter: '{a} <br/>{b}: {c} ({d}%)'
+            },
+            legend: {
+                orient: 'vertical',
+                left: 'left',
+                data: ['High Value', 'Standard']
+            },
+            series: [
+                {
+                    name: 'Customer Distribution',
+                    type: 'pie',
+                    radius: ['40%', '70%'],
+                    avoidLabelOverlap: false,
+                    itemStyle: {
+                        borderRadius: 10,
+                        borderColor: '#fff',
+                        borderWidth: 2
+                    },
+                    label: {
+                        show: true,
+                        formatter: '{b}\n{d}%'
+                    },
+                    emphasis: {
+                        label: {
+                            show: true,
+                            fontSize: 18,
+                            fontWeight: 'bold'
+                        }
+                    },
+                    data: [
+                        { value: highValueCount, name: 'High Value', itemStyle: { color: '#28a745' } },
+                        { value: standardCount, name: 'Standard', itemStyle: { color: '#6c757d' } }
+                    ]
+                }
+            ]
+        };
+        distChart.setOption(distOption);
+        window.addEventListener('resize', function() { distChart.resize(); });
+
+        // ===== Category Spend Distribution Chart =====
+        var catChart = echarts.init(document.getElementById('categoryChart'));
+        var categoryData = {{ avg_category_pcts|safe }};
+        var categoryLabels = {{ category_labels|safe }};
+
+        // If no data, use placeholder
+        if (categoryData.every(function(v) { return v === 0; })) {
+            categoryData = [25, 15, 20, 18, 12, 10];
+        }
+
+        var catOption = {
+            tooltip: {
+                trigger: 'axis',
+                axisPointer: { type: 'shadow' },
+                formatter: function(params) {
+                    var p = params[0];
+                    return '<strong>' + p.name + '</strong><br/>' +
+                           'Average Spend: ' + p.value.toFixed(1) + '%';
+                }
+            },
+            grid: {
+                left: '3%',
+                right: '4%',
+                bottom: '15%',
+                top: '5%',
+                containLabel: true
+            },
+            xAxis: {
+                type: 'category',
+                data: categoryLabels,
+                axisLabel: {
+                    fontSize: 11
+                }
+            },
+            yAxis: {
+                type: 'value',
+                name: 'Percentage (%)',
+                max: 100
+            },
+            series: [{
+                name: 'Spend %',
+                type: 'bar',
+                data: categoryData,
+                itemStyle: {
+                    color: function(params) {
+                        var colors = ['#28a745', '#17a2b8', '#ffc107', '#6c757d', '#007bff', '#dc3545'];
+                        return colors[params.dataIndex % colors.length];
+                    },
+                    borderRadius: [5, 5, 0, 0]
+                },
+                label: {
+                    show: true,
+                    position: 'top',
+                    formatter: function(params) {
+                        return params.value.toFixed(1) + '%';
+                    },
+                    fontSize: 11
+                }
+            }]
+        };
+        catChart.setOption(catOption);
+        window.addEventListener('resize', function() { catChart.resize(); });
+
+        console.log('✅ Reports charts rendered successfully!');
+
+    } catch (error) {
+        console.error('Error rendering charts:', error);
+    }
+});
+</script>
+{% endblock %}

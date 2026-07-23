@@ -1,0 +1,119 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}AI-MARKX | Upload Dataset{% endblock %}
+
+{% block heading %}Upload Dataset{% endblock %}
+{% block subheading %}Load Online Retail Data{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-8 mx-auto">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="fa fa-cloud-upload-alt me-2"></i>Upload Online Retail Dataset</h5>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-info">
+                    <i class="fa fa-info-circle me-2"></i>
+                    <strong>Dataset Required:</strong> Online Retail dataset from UCI Machine Learning Repository.
+                    The file should be in CSV format with columns: InvoiceNo, StockCode, Description, Quantity, 
+                    InvoiceDate, UnitPrice, CustomerID, Country.
+                </div>
+                
+                <form method="post" enctype="multipart/form-data" class="mt-4">
+                    {% csrf_token %}
+                    
+                    <div class="dropzone" id="dropzone" style="border: 2px dashed #ddd; border-radius: 10px; padding: 40px; text-align: center;">
+                        <div class="dz-message">
+                            <i class="fa fa-file-csv fa-4x text-primary mb-3"></i>
+                            <h5>Drop your CSV file here or click to browse</h5>
+                            <p class="text-muted">Supports .csv, .xlsx files</p>
+                            <input type="file" name="dataset" class="form-control" accept=".csv,.xlsx" required>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-4">
+                        <button type="submit" class="btn btn-primary btn-lg w-100">
+                            <i class="fa fa-upload me-2"></i> Upload and Process Dataset
+                        </button>
+                    </div>
+                </form>
+                
+                <!-- Dataset info -->
+                <div class="mt-4">
+                    <h6>Dataset Features:</h6>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <ul class="list-group">
+                                <li class="list-group-item">
+                                    <i class="fa fa-check-circle text-success me-2"></i>
+                                    InvoiceNo - Transaction ID
+                                </li>
+                                <li class="list-group-item">
+                                    <i class="fa fa-check-circle text-success me-2"></i>
+                                    StockCode - Product Code
+                                </li>
+                                <li class="list-group-item">
+                                    <i class="fa fa-check-circle text-success me-2"></i>
+                                    Description - Product Description
+                                </li>
+                                <li class="list-group-item">
+                                    <i class="fa fa-check-circle text-success me-2"></i>
+                                    Quantity - Units Purchased
+                                </li>
+                            </ul>
+                        </div>
+                        <div class="col-md-6">
+                            <ul class="list-group">
+                                <li class="list-group-item">
+                                    <i class="fa fa-check-circle text-success me-2"></i>
+                                    InvoiceDate - Transaction Date
+                                </li>
+                                <li class="list-group-item">
+                                    <i class="fa fa-check-circle text-success me-2"></i>
+                                    UnitPrice - Price per Unit
+                                </li>
+                                <li class="list-group-item">
+                                    <i class="fa fa-check-circle text-success me-2"></i>
+                                    CustomerID - Customer Identifier
+                                </li>
+                                <li class="list-group-item">
+                                    <i class="fa fa-check-circle text-success me-2"></i>
+                                    Country - Customer Country
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block js-code %}
+<script>
+    $(document).ready(function() {
+        // Add some UI enhancements for the dropzone
+        $('#dropzone').on('dragover', function(e) {
+            e.preventDefault();
+            $(this).css('border-color', '#007bff');
+        });
+        
+        $('#dropzone').on('dragleave', function(e) {
+            e.preventDefault();
+            $(this).css('border-color', '#ddd');
+        });
+        
+        // Handle file input change
+        $('input[type="file"]').on('change', function() {
+            if (this.files && this.files[0]) {
+                var fileName = this.files[0].name;
+                $(this).closest('.dropzone').find('.dz-message h5').text('Selected: ' + fileName);
+                $(this).closest('.dropzone').css('border-color', '#28a745');
+            }
+        });
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,656 @@
+```html
+{% extends 'base.html' %}
+{% load static %}
+{% load crispy_forms_tags %}
+{% load core_tags %}
+
+{% block content %}
+<style>
+  :root{
+    --bg: #f4f6fb;
+    --card: #ffffff;
+    --muted: #6b7280;
+    --primary: #0b5fff;
+    --accent: rgba(11,95,255,0.06);
+    --radius: 12px;
+    --shadow: 0 10px 30px rgba(2,6,23,0.06);
+    --shadow-soft: 0 6px 18px rgba(2,6,23,0.04);
+    --success: #10b981;
+    --danger: #ef4444;
+    --gap: 1rem;
+    --glass: rgba(255,255,255,0.6);
+    --muted-bg: #f8fafc;
+  }
+
+  /* Page container */
+  .profile-container {
+    padding: 18px 12px;
+    background: linear-gradient(180deg, var(--bg), #ffffff);
+  }
+
+  /* Profile header card */
+  .profile-top {
+    background: linear-gradient(180deg, rgba(255,255,255,0.98), #fbfdff);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    border: 1px solid rgba(2,6,23,0.06);
+    padding: 18px;
+    display: flex;
+    gap: 18px;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+  }
+
+  /* Avatar */
+  .profile-avatar {
+    width: 140px;
+    height: 140px;
+    object-fit: cover;
+    border-radius: 50%;
+    padding: 6px;
+    background: var(--glass);
+    box-shadow: 0 12px 30px rgba(11,95,255,0.06);
+    border: 1px solid rgba(11,95,255,0.06);
+  }
+
+  /* Name & meta */
+  .profile-name {
+    font-weight: 800;
+    font-size: 1.28rem;
+    color: #071427;
+    margin-bottom: 6px;
+  }
+  .profile-name small { font-weight:600; color:var(--muted); }
+
+  .profile-meta {
+    color:var(--muted);
+    font-weight:500;
+    font-size:0.92rem;
+    display:flex;
+    gap:12px;
+    align-items:center;
+    flex-wrap:wrap;
+  }
+
+  .status-badge {
+    padding: 6px 10px;
+    border-radius: 10px;
+    font-weight:700;
+    color:#fff;
+    font-size:0.82rem;
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+  }
+
+  /* Header right actions */
+  .profile-actions a {
+    margin-left: 8px;
+    min-width: 36px;
+  }
+  .profile-actions .btn {
+    box-shadow: var(--shadow-soft);
+    border: 1px solid rgba(2,6,23,0.04);
+  }
+
+  /* KPI / info tiles */
+  .kpi {
+    background: linear-gradient(180deg, #ffffff, rgba(245,247,250,1));
+    border-radius:10px;
+    padding: 12px;
+    border: 1px solid rgba(2,6,23,0.04);
+    box-shadow: var(--shadow-soft);
+    height:100%;
+  }
+  .kpi .label {
+    font-size:0.72rem;
+    text-transform:uppercase;
+    letter-spacing:0.6px;
+    color:var(--muted);
+    font-weight:700;
+    margin-bottom:6px;
+  }
+  .kpi .value {
+    font-weight:800;
+    font-size:1rem;
+    color:#071427;
+  }
+
+  /* Details list */
+  .detail-list { list-style:none; padding:0; margin:0; }
+  .detail-list li {
+    padding:0.6rem 0;
+    color:#0f1724;
+    font-size:0.96rem;
+    display:flex;
+    gap:0.75rem;
+    align-items:center;
+    border-bottom: 1px dashed rgba(2,6,23,0.02);
+  }
+  .detail-list li:last-child { border-bottom: none; }
+  .detail-key {
+    width:150px;
+    color:var(--muted);
+    font-weight:700;
+    text-transform:uppercase;
+    font-size:0.72rem;
+  }
+  .detail-value { color:#0b1220; font-weight:600; }
+
+  /* Permissions & Groups panel */
+  .permissions-panel {
+    background: var(--card);
+    border-radius: 12px;
+    border: 1px solid rgba(2,6,23,0.04);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+  }
+  .permissions-header {
+    padding: 10px 12px;
+    border-bottom: 1px solid rgba(2,6,23,0.04);
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    flex-wrap:wrap;
+  }
+  .permissions-body {
+    padding: 10px 12px;
+    max-height: 420px;
+    overflow:auto;
+  }
+  .permission-row, .group-row {
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:10px;
+    border-radius:8px;
+    transition: background 150ms ease, transform 120ms ease;
+    background: transparent;
+  }
+  .permission-row:hover, .group-row:hover {
+    background: var(--accent);
+    transform: translateY(-2px);
+    cursor:pointer;
+  }
+
+  .group-row { border-bottom: 1px solid rgba(2,6,23,0.03); }
+  .group-row:last-child { border-bottom: none; }
+
+  .group-title { font-weight:700; font-size:0.98rem; color:#071427; }
+  .group-meta { color:var(--muted); font-size:0.85rem; }
+
+  .badge-perm {
+    background: var(--muted-bg);
+    color: #334155;
+    border-radius: 6px;
+    padding: 4px 8px;
+    font-size:0.78rem;
+    margin-left:6px;
+    display:inline-block;
+  }
+
+  /* Controls and search */
+  .search-input { max-width:360px; border-radius:8px; padding:6px 10px; }
+  .card-actions { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+
+  .action-links a { margin-right:10px; color:var(--muted); }
+  .action-links a:hover { color:var(--primary); text-decoration:none; }
+
+  /* Responsive tweaks */
+  @media (max-width: 1200px) {
+    .profile-top { padding:14px; gap:14px; }
+    .detail-key { width:135px; }
+  }
+  @media (max-width: 992px) {
+    .profile-avatar { width:120px; height:120px; }
+    .profile-name { font-size:1.1rem; }
+    .detail-key { width:110px; font-size:0.68rem; }
+    .permissions-body { max-height: 320px; }
+    .kpi .value { font-size:0.95rem; }
+    .permission-row, .group-row { padding:8px; }
+    .search-input { max-width:260px; }
+  }
+  @media (max-width: 576px) {
+    .profile-top { flex-direction:column; align-items:center; text-align:center; gap:12px; }
+    .profile-actions { display:flex; gap:8px; justify-content:center; width:100%; }
+    .detail-key { width:100px; }
+    .permissions-header { flex-direction:column; align-items:stretch; gap:8px; }
+    .action-links { display:flex; gap:8px; align-items:center; justify-content:space-between; width:100%; }
+    .action-links .search-input { flex:1; min-width:0; }
+    .kpi { text-align:left; }
+  }
+
+  /* accessibility & small touches */
+  .muted-small { color:var(--muted); font-size:0.85rem; }
+  .permission-controls { display:flex; gap:6px; align-items:center; }
+  .nowrap { white-space:nowrap; }
+</style>
+
+<div class="container-fluid profile-container">
+
+  <!-- PROFILE HEADER -->
+  <div class="row mb-3">
+    <div class="col-12">
+      <div class="profile-top d-flex align-items-center justify-content-between gap-3 flex-wrap">
+        <div class="d-flex align-items-center gap-3">
+          <div class="text-center">
+            <img src="{{ object.profile_image|image_or_placeholder }}" alt="{{ object.get_full_name }}" class="profile-avatar">
+          </div>
+
+          <div>
+            <div class="profile-name">
+              {{ object.first_name|default:"Not Provided" }} {{ object.last_name|default:"" }}
+              <small class="text-muted">({{ object.username }})</small>
+            </div>
+
+            <div class="profile-meta">
+              {% if object.is_active %}
+                <span class="badge bg-success"><i class="fas fa-check-circle me-1"></i> Active</span>
+              {% else %}
+                <span class="badge bg-secondary"><i class="fas fa-times-circle me-1"></i> Inactive</span>
+              {% endif %}
+              <span class="muted-small ms-3">Registered: {{ object.date_joined|date:"M d, Y" }}</span>
+              <span class="muted-small ms-3">Last login: {{ object.last_login|default:"-" }}</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="text-end profile-actions">
+          {% if request.user.is_staff  %}
+            <a href="{% url 'users:user_update' object.pk %}" class="btn btn-outline-secondary btn-sm mb-1"><i class="fas fa-edit me-1"></i> Edit</a>
+            <a href="{% url 'users:user_password_reset' object.pk %}" class="btn btn-warning btn-sm mb-1"><i class="fas fa-key me-1"></i> Reset Password</a>
+          {% endif %}
+          <div class="muted-small mt-1">User ID: <strong>{{ object.pk }}</strong></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN ROW: left = details, right = small KPIs and Groups -->
+  <div class="row g-3">
+    <div class="col-lg-8">
+      <div class="card p-3">
+        <div class="mb-3">
+          <h5 class="mb-1">Profile Details</h5>
+          <p class="muted-small mb-0">Complete user information</p>
+        </div>
+
+        <ul class="detail-list mt-3">
+          <li>
+            <span class="detail-key">Email</span>
+            <span>{{ object.email|default:"Not Provided" }}</span>
+          </li>
+          <li>
+            <span class="detail-key">Phone</span>
+            <span>{{ object.phone_number|default:"Not Provided" }}</span>
+          </li>
+          <li>
+            <span class="detail-key">Role</span>
+            <span>{{ object.role|default:"Not Provided" }}</span>
+          </li>
+          <li>
+            <span class="detail-key">Gender</span>
+            <span>{{ object.gender|title }}</span>
+          </li>
+          <li>
+            <span class="detail-key">Date of Birth</span>
+            <span>{% if object.date_of_birth %}{{ object.date_of_birth|date:"M d, Y" }}{% else %}Not Provided{% endif %}</span>
+          </li>
+          <li>
+            <span class="detail-key">Address</span>
+            <span>{{ object.address|default:"Not Provided" }}</span>
+          </li>
+          <li>
+            <span class="detail-key">City</span>
+            <span>{{ object.city|default:"Not Provided" }}</span>
+          </li>
+          <li>
+            <span class="detail-key">State</span>
+            <span>{{ object.state|default:"Not Provided" }}</span>
+          </li>
+          <li>
+            <span class="detail-key">Country</span>
+            <span>{% if object.country %}{{ object.country.name }}{% else %}Not Provided{% endif %}</span>
+          </li>
+        </ul>
+      </div>
+
+      {# Permissions panel only visible to superuser #}
+      {% if request.user.is_superuser or perms.users.change_user %}
+      <div class="permissions-panel mt-3">
+        <div class="permissions-header">
+          <div>
+            <strong>Permissions</strong>
+            <div class="muted-small">User & group membership overview</div>
+          </div>
+
+          <div class="card-actions">
+            <input type="text" id="permission-search" class="form-control form-control-sm search-input" placeholder="Search permissions...">
+            <button type="button" id="check-all" class="btn btn-sm btn-outline-secondary">Select All</button>
+            <button type="button" id="uncheck-all" class="btn btn-sm btn-outline-secondary">Clear</button>
+          </div>
+        </div>
+
+        <div class="permissions-body" id="user-permissions-list" aria-live="polite">
+          <div class="row g-2">
+            {% for permission in permission_list %}
+              <div class="col-12 permission-row" data-permission="{{ permission.content_type }} {{ permission.name|lower }}">
+                <label class="form-check w-100 mb-0">
+                  <input class="form-check-input permission-checkbox" type="checkbox" name="permissions" id="perm{{ permission.id }}" value="{{ permission.id }}" {% if permission.checked %}checked{% endif %}>
+                  <div class="ms-2 d-flex justify-content-between align-items-start w-100">
+                    <div>
+                      <strong>{{ permission.name }}</strong>
+                      <div class="muted-small">{{ permission.content_type }}</div>
+                    </div>
+                    <div class="muted-small">Direct</div>
+                  </div>
+                </label>
+              </div>
+            {% empty %}
+              <div class="col-12 muted-small p-3">No user-level permissions available.</div>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+      {% endif %}
+    </div>
+
+    <div class="col-lg-4">
+      <div class="row g-3">
+        <div class="col-12">
+          <div class="kpi p-3">
+            <div class="label">Account Status</div>
+            <div class="value">
+              {% if object.is_active %}
+                Active
+              {% else %}
+                Inactive
+              {% endif %}
+            </div>
+            <div class="muted-small mt-1">Last login: {{ object.last_login|default:"-" }}</div>
+          </div>
+        </div>
+
+        <div class="col-12">
+          <div class="kpi p-3">
+            <div class="label">Membership</div>
+            <div class="value">
+              {% if object.is_organizational and object.my_membership and object.my_membership.shop %}
+                <a href="{% if request.user.is_superuser or perms.organization.view_shop %}{% url 'organization:shop_detail' object.my_membership.shop.id %}{% else %}#{% endif %}">
+                  {{ object.my_membership.shop.name }}
+                </a>
+              {% else %}
+                —
+              {% endif %}
+            </div>
+            <div class="muted-small mt-1">Organization</div>
+          </div>
+        </div>
+
+        <div class="col-12">
+          <div class="kpi p-3">
+            <div class="label">Identifiers</div>
+            <div class="value">ID: {{ object.pk }}</div>
+            <input type="hidden" id="user-id" value="{{ object.id }}">
+            <div class="muted-small mt-1">Username: {{ object.username }}</div>
+          </div>
+        </div>
+
+        <!-- GROUPS SECTION (improved responsiveness and JS hooks) -->
+        <div class="col-12">
+          <div class="permissions-panel">
+            <div class="permissions-header">
+              <div>
+                <strong>Group Permissions</strong>
+                <div class="muted-small">Groups that this user belongs to</div>
+              </div>
+
+              <div class="action-links">
+                <a href="{% url 'users:permission_add' %}" title="Add group permission" class="me-2"><i class="fas fa-plus"></i></a>
+
+                <!-- Search + controls (responsive) -->
+                <div class="permission-controls">
+                  <input type="text" id="group-permission-search" class="form-control form-control-sm search-input" placeholder="Search groups...">
+                  <button type="button" id="group-check-all" class="btn btn-sm btn-outline-secondary">Select All</button>
+                  <button type="button" id="group-uncheck-all" class="btn btn-sm btn-outline-secondary">Clear</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="permissions-body" id="group-permissions-list" aria-live="polite">
+              <div class="row g-2">
+                {% for permission in group_permission_list %}
+                  <div class="col-12 group-row" data-group-permission="{{ permission.content_type }} {{ permission.name|lower }}">
+                    <label class="form-check w-100 mb-0">
+                      <input class="form-check-input group-permission-checkbox" type="checkbox" name="group_permissions" id="gperm{{ permission.id }}" value="{{ permission.id }}" {% if permission.checked %}checked{% endif %}>
+                      <div class="ms-2 d-flex justify-content-between align-items-start w-100">
+                        <div>
+                          <strong class="group-title">{{ permission.name }}</strong>
+                          <div class="muted-small group-meta">{{ permission.content_type }}</div>
+                          {% if permission.permissions.all %}
+                            <div class="mt-2 muted-small">
+                              Includes:
+                              {% for perm in permission.permissions.all %}
+                                <span class="badge-perm">{{ perm.name }}</span>
+                              {% endfor %}
+                            </div>
+                          {% endif %}
+                        </div>
+
+                        <div class="d-flex align-items-start gap-2 nowrap">
+                          <a href="{% url 'users:permission_update' permission.id %}" title="Edit"><i class="fas fa-edit"></i></a>
+                          <a href="{% url 'users:permission_delete' permission.id object.id %}" title="Remove" class="text-danger"><i class="fas fa-trash"></i></a>
+                        </div>
+                      </div>
+                    </label>
+                  </div>
+                {% empty %}
+                  <div class="col-12 muted-small p-3">No group permissions defined.</div>
+                {% endfor %}
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- Scripts: permission search & bulk toggle for both user and group lists -->
+<script src="https://cdn.jsdelivr.net/npm/lodash@4.17.21/lodash.min.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  const debounce = _.debounce;
+
+  // Generic function to wire search over rows with a given container and data attribute
+  function wireSearch(inputId, containerId, rowSelector, dataAttr) {
+    const searchInput = document.getElementById(inputId);
+    const list = document.getElementById(containerId);
+    if (!searchInput || !list) return;
+    searchInput.addEventListener('input', debounce(function (e) {
+      const q = e.target.value.trim().toLowerCase();
+      Array.from(list.querySelectorAll(rowSelector)).forEach(function (row) {
+        const txt = (row.getAttribute(dataAttr) || '').toLowerCase();
+        row.style.display = txt.includes(q) ? '' : 'none';
+      });
+    }, 160));
+  }
+
+  // Wire user permissions search
+  wireSearch('permission-search', 'user-permissions-list', '.permission-row', 'data-permission');
+
+  // Wire group permissions search
+  wireSearch('group-permission-search', 'group-permissions-list', '.group-row', 'data-group-permission');
+
+  // Bulk toggle helper
+  function wireBulkToggle(checkAllId, uncheckAllId, checkboxSelector) {
+    const checkAll = document.getElementById(checkAllId);
+    const uncheckAll = document.getElementById(uncheckAllId);
+
+    if (checkAll) {
+      checkAll.addEventListener('click', function () {
+        document.querySelectorAll(checkboxSelector).forEach(cb => cb.checked = true);
+      });
+    }
+    if (uncheckAll) {
+      uncheckAll.addEventListener('click', function () {
+        document.querySelectorAll(checkboxSelector).forEach(cb => cb.checked = false);
+      });
+    }
+  }
+
+  // Wire bulk toggles for user and group permissions
+  wireBulkToggle('check-all', 'uncheck-all', '.permission-checkbox');
+  wireBulkToggle('group-check-all', 'group-uncheck-all', '.group-permission-checkbox');
+
+  // Row click toggles for both lists (skip if clicking input or link)
+  function wireRowClick(rowSelector) {
+    document.querySelectorAll(rowSelector).forEach(function (row) {
+      row.addEventListener('click', function (e) {
+        // don't toggle when clicking on input, link, or button
+        if (e.target.closest('a') || e.target.tagName === 'INPUT' || e.target.closest('button')) return;
+        const input = row.querySelector('input[type="checkbox"]');
+        if (input) {
+          input.checked = !input.checked;
+          // optionally, you could trigger a change event if your app listens for it:
+          const changeEvent = new Event('change', { bubbles: true });
+          input.dispatchEvent(changeEvent);
+        }
+      });
+    });
+  }
+
+  wireRowClick('.permission-row');
+  wireRowClick('.group-row');
+
+  // Accessibility: allow keyboard toggling on focused rows (Enter / Space)
+  function wireKeyboardToggle(rowSelector) {
+    document.querySelectorAll(rowSelector).forEach(function (row) {
+      row.setAttribute('tabindex', '0');
+      row.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          const input = row.querySelector('input[type="checkbox"]');
+          if (input) {
+            input.checked = !input.checked;
+            input.dispatchEvent(new Event('change', { bubbles: true }));
+          }
+        }
+      });
+    });
+  }
+
+  wireKeyboardToggle('.permission-row');
+  wireKeyboardToggle('.group-row');
+
+  // Optional: If server-side saving is desired on checkbox change, you can bind change events here
+  // and send an AJAX request to update permissions. For now this template only manages UI state.
+});
+</script>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  // Debounce for search input
+  function debounce(fn, delay) {
+    let timer;
+    return function (...args) {
+      clearTimeout(timer);
+      timer = setTimeout(() => fn.apply(this, args), delay);
+    };
+  }
+
+  // Search filtering logic
+  function wireSearch(inputId, listId, rowSelector, dataAttr) {
+    const input = document.getElementById(inputId);
+    const list = document.getElementById(listId);
+    if (!input || !list) return;
+
+    input.addEventListener('input', debounce(() => {
+      const q = input.value.toLowerCase();
+      list.querySelectorAll(rowSelector).forEach(row => {
+        const txt = (row.getAttribute(dataAttr) || '').toLowerCase();
+        row.style.display = txt.includes(q) ? '' : 'none';
+      });
+    }, 200));
+  }
+
+  wireSearch('permission-search', 'user-permissions-list', '.permission-row', 'data-permission');
+  wireSearch('group-permission-search', 'group-permissions-list', '.group-row', 'data-group-permission');
+
+  // Utility to collect selected IDs
+  function getSelectedIds(selector) {
+    return Array.from(document.querySelectorAll(selector))
+      .filter(cb => cb.checked)
+      .map(cb => parseInt(cb.value));
+  }
+
+  // Update permissions on backend
+  async function updateUserPermissions() {
+    const userId = document.getElementById('user-id').value;  // hidden input in template
+    const permissions = getSelectedIds('.permission-checkbox');
+    const groupPermissions = getSelectedIds('.group-permission-checkbox');
+
+    try {
+      const res = await fetch(`/user/${userId}/permission/update/`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-CSRFToken': getCookie('csrftoken')  // For Django CSRF
+        },
+        body: JSON.stringify({
+          permissions,
+          group_permissions: groupPermissions
+        })
+      });
+
+      const data = await res.json();
+      console.log('✅ Update success:', data.message || data);
+    } catch (error) {
+      console.error('❌ Update failed:', error);
+    }
+  }
+
+  // CSRF helper
+  function getCookie(name) {
+    const value = `; ${document.cookie}`;
+    const parts = value.split(`; ${name}=`);
+    if (parts.length === 2) return parts.pop().split(';').shift();
+  }
+
+  // Add event listeners for permission/group checkboxes
+  document.querySelectorAll('.permission-checkbox, .group-permission-checkbox').forEach(cb => {
+    cb.addEventListener('change', () => updateUserPermissions());
+  });
+
+  // Bulk check/uncheck
+  function toggleCheckboxes(selector, checked) {
+    document.querySelectorAll(selector).forEach(cb => cb.checked = checked);
+  }
+
+  document.getElementById('check-all')?.addEventListener('click', () => {
+    toggleCheckboxes('.permission-checkbox', true);
+    updateUserPermissions();
+  });
+
+  document.getElementById('uncheck-all')?.addEventListener('click', () => {
+    toggleCheckboxes('.permission-checkbox', false);
+    updateUserPermissions();
+  });
+
+  document.getElementById('group-check-all')?.addEventListener('click', () => {
+    toggleCheckboxes('.group-permission-checkbox', true);
+    updateUserPermissions();
+  });
+
+  document.getElementById('group-uncheck-all')?.addEventListener('click', () => {
+    toggleCheckboxes('.group-permission-checkbox', false);
+    updateUserPermissions();
+  });
+});
+</script>
+
+{% endblock %}

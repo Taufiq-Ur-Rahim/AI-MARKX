@@ -1,0 +1,163 @@
+<!-- src/services/ml/templates/ml/run_pca_lda.html -->
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}AI-MARKX | Run PCA/LDA{% endblock %}
+{% block heading %}Run PCA & LDA Analysis{% endblock %}
+{% block subheading %}Dimensionality Reduction{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-8 mx-auto">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-5">
+                <div class="text-center mb-4">
+                    <i class="fa fa-chart-scatter fa-3x text-primary mb-3"></i>
+                    <h4>PCA & LDA Analysis</h4>
+                    <p class="text-muted">
+                        Reduce dimensionality of customer features for better visualization and classification.
+                    </p>
+                </div>
+
+                <div class="alert alert-info">
+                    <i class="fa fa-info-circle me-2"></i>
+                    <strong>What will happen?</strong>
+                    <ul class="mb-0 mt-2">
+                        <li>PCA will reduce 6 category features to 2 principal components</li>
+                        <li>LDA will find the best 1D projection for classification</li>
+                        <li>Results will be saved and available for visualization</li>
+                    </ul>
+                </div>
+
+                <div class="row mt-4">
+                    <div class="col-md-6">
+                        <div class="card bg-light">
+                            <div class="card-body text-center">
+                                <h6 class="text-muted">Input Features</h6>
+                                <h5>6</h5>
+                                <small class="text-muted">Category percentages</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="card bg-light">
+                            <div class="card-body text-center">
+                                <h6 class="text-muted">Output Components</h6>
+                                <h5>2 + 1</h5>
+                                <small class="text-muted">PCA: 2, LDA: 1</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-4">
+                    <form method="POST" action="{% url 'ml:run_pca_lda' %}">
+                        {% csrf_token %}
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                <i class="fa fa-play me-2"></i>Run PCA & LDA Analysis
+                            </button>
+                            <a href="{% url 'ml:pca_lda_results' %}" class="btn btn-outline-secondary">
+                                <i class="fa fa-eye me-2"></i>View Existing Results
+                            </a>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="mt-4">
+                    <div class="alert alert-warning">
+                        <i class="fa fa-exclamation-triangle me-2"></i>
+                        <strong>Note:</strong> This process requires a dataset to be uploaded first.
+                        <a href="{% url 'ml:upload' %}" class="alert-link">Upload a dataset</a>
+                        if you haven't already.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Feature Explanation -->
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-transparent border-0">
+                <h5 class="mb-0"><i class="fa fa-list me-2"></i>Input Features</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-4">
+                        <div class="d-flex align-items-center mb-2">
+                            <span class="badge bg-primary me-2">1</span>
+                            <span>Homeware %</span>
+                        </div>
+                        <div class="d-flex align-items-center mb-2">
+                            <span class="badge bg-primary me-2">2</span>
+                            <span>Stationery %</span>
+                        </div>
+                        <div class="d-flex align-items-center mb-2">
+                            <span class="badge bg-primary me-2">3</span>
+                            <span>Gadgets %</span>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="d-flex align-items-center mb-2">
+                            <span class="badge bg-primary me-2">4</span>
+                            <span>Decorations %</span>
+                        </div>
+                        <div class="d-flex align-items-center mb-2">
+                            <span class="badge bg-primary me-2">5</span>
+                            <span>Kitchenware %</span>
+                        </div>
+                        <div class="d-flex align-items-center mb-2">
+                            <span class="badge bg-primary me-2">6</span>
+                            <span>Other %</span>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="bg-light p-3 rounded">
+                            <small class="text-muted">
+                                <i class="fa fa-arrow-right me-1"></i>
+                                Target: <strong>High Value Status</strong>
+                            </small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+<style>
+    .stats-card {
+        transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .stats-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 0.5rem 1.5rem rgba(0,0,0,0.1) !important;
+    }
+    .stats-icon {
+        width: 48px;
+        height: 48px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+</style>
+
+{% block js %}
+<script>
+$(document).ready(function() {
+    // Auto-submit form if data exists
+    var hasCustomers = {{ total_customers|default:0 }} > 0;
+    if (!hasCustomers) {
+        $('#runForm').on('submit', function(e) {
+            e.preventDefault();
+            alert('Please upload a dataset first before running PCA/LDA analysis.');
+            window.location.href = "{% url 'ml:upload' %}";
+        });
+    }
+});
+</script>
+{% endblock %}

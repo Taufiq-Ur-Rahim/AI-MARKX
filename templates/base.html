@@ -1,0 +1,110 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en" style="--theme-deafult: #21334B;">
+
+<head>
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description"
+          content="Riho admin is super flexible, powerful, clean &amp; modern responsive bootstrap 5 admin template with unlimited possibilities.">
+    <meta name="keywords"
+          content="admin template, Riho admin template, dashboard template, flat admin template, responsive admin template, web app">
+    <meta name="author" content="pixelstrap">
+    <link rel="icon" href="{% static 'dashboard/images/logo-icon.png' %}" type="image/x-icon">
+    <link rel="shortcut icon" href="{% static 'dashboard/images/logo.png' %}" type="image/x-icon">
+    <title>
+        {% block title %}
+        AI-MARKX
+        {% block subtitle %}{% endblock %}
+        {% endblock %}
+    </title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@200;300;400;500;600;700;800&amp;display=swap"
+          rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" type="text/css" href="{% static 'dashboard/css/font-awesome.css' %}">
+    <link rel="stylesheet" type="text/css" href="{% static 'dashboard/css/vendors/icofont.css' %}">
+    <link rel="stylesheet" type="text/css" href="{% static 'dashboard/css/vendors/themify.css' %}">
+    <link rel="stylesheet" type="text/css" href="{% static 'dashboard/css/vendors/flag-icon.css' %}">
+    <link rel="stylesheet" type="text/css" href="{% static 'dashboard/css/vendors/feather-icon.css' %}">
+    <link rel="stylesheet" type="text/css" href="{% static 'dashboard/css/vendors/slick.css' %}">
+    <link rel="stylesheet" type="text/css" href="{% static 'dashboard/css/vendors/slick-theme.css' %}">
+    <link rel="stylesheet" type="text/css" href="{% static 'dashboard/css/vendors/scrollbar.css' %}">
+    <link rel="stylesheet" type="text/css" href="{% static 'dashboard/css/vendors/animate.css' %}">
+    <link rel="stylesheet" type="text/css" href="{% static 'dashboard/css/vendors/echart.css' %}">
+    <link rel="stylesheet" type="text/css" href="{% static 'dashboard/css/vendors/date-picker.css' %}">
+    <link rel="stylesheet" type="text/css" href="{% static 'dashboard/css/vendors/bootstrap.css' %}">
+    <link rel="stylesheet" type="text/css" href="{% static 'dashboard/css/style.css' %}">
+    <link id="color" rel="stylesheet" href="{% static 'dashboard/css/color-1.css' %}" media="screen">
+    <link rel="stylesheet" type="text/css" href="{% static 'dashboard/css/responsive.css' %}">
+
+    {% block extra_css %}{% endblock %}
+</head>
+
+<body>
+<!-- loader starts-->
+<div class="loader-wrapper">
+    <div class="loader">
+        <div class="loader4"></div>
+    </div>
+</div>
+<div class="tap-top"><i data-feather="chevrons-up"></i></div>
+<div class="page-wrapper compact-wrapper" id="pageWrapper">
+    {% include 'include/header.html' %}
+    <div class="page-body-wrapper">
+        {% if request.user.role == "owner" or request.user.role == "branch_owner" %}
+            {% include 'include/sidebar_factory.html' %}
+        {% else %}
+            {% include 'include/sidebar.html' %}
+        {% endif %}
+        <div class="page-body">
+            <div class="container-fluid mt-4">
+                {% block content %}
+                {% endblock content %}
+            </div>
+        </div>
+        {% include 'include/footer.html' %}
+    </div>
+</div>
+
+<!-- ============================================= -->
+<!-- JAVASCRIPT - Clean version without conflicts -->
+<!-- ============================================= -->
+<script src="https://cdn.jsdelivr.net/npm/echarts@5/dist/echarts.min.js"></script>
+
+<script src="{% static 'dashboard/js/jquery.min.js' %}"></script>
+<script src="{% static 'dashboard/js/bootstrap/bootstrap.bundle.min.js' %}"></script>
+<script src="{% static 'dashboard/js/icons/feather-icon/feather.min.js' %}"></script>
+<script src="{% static 'dashboard/js/icons/feather-icon/feather-icon.js' %}"></script>
+<script src="{% static 'dashboard/js/scrollbar/simplebar.js' %}"></script>
+<script src="{% static 'dashboard/js/scrollbar/custom.js' %}"></script>
+<script src="{% static 'dashboard/js/config.js' %}"></script>
+<script src="{% static 'dashboard/js/sidebar-menu.js' %}"></script>
+<script src="{% static 'dashboard/js/sidebar-pin.js' %}"></script>
+<script src="{% static 'dashboard/js/slick/slick.min.js' %}"></script>
+<script src="{% static 'dashboard/js/slick/slick.js' %}"></script>
+<script src="{% static 'dashboard/js/header-slick.js' %}"></script>
+
+<!-- REMOVED these conflicting scripts -->
+ <script src="{% static 'dashboard/js/chart/apex-chart/apex-chart.js' %}"></script>
+<!-- <script src="{% static 'dashboard/js/chart/apex-chart/stock-prices.js' %}"></script> -->
+<!-- <script src="{% static 'dashboard/js/chart/apex-chart/moment.min.js' %}"></script> -->
+<!-- <script src="{% static 'dashboard/js/chart/echart/esl.js' %}"></script> -->
+<!-- <script src="{% static 'dashboard/js/chart/echart/config.js' %}"></script> -->
+<!-- <script src="{% static 'dashboard/js/chart/echart/pie-chart/facePrint.js' %}"></script> -->
+<!-- <script src="{% static 'dashboard/js/chart/echart/pie-chart/testHelper.js' %}"></script> -->
+<!-- <script src="{% static 'dashboard/js/chart/echart/pie-chart/custom-transition-texture.js' %}"></script> -->
+<!-- <script src="{% static 'dashboard/js/chart/echart/data/symbols.js' %}"></script> -->
+<!-- <script src="{% static 'dashboard/js/dashboard/dashboard_3.js' %}"></script> -->
+
+<script src="{% static 'dashboard/js/datepicker/date-picker/datepicker.js' %}"></script>
+<script src="{% static 'dashboard/js/datepicker/date-picker/datepicker.en.js' %}"></script>
+<script src="{% static 'dashboard/js/datepicker/date-picker/datepicker.custom.js' %}"></script>
+<script src="{% static 'dashboard/js/script.js' %}"></script>
+{% include 'messages.html' %}
+
+{% block js %}{% endblock %}
+</body>
+</html>

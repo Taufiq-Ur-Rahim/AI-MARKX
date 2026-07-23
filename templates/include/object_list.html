@@ -1,0 +1,357 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load crispy_forms_tags %}
+{% load core_tags %}
+{% load widget_tweaks %}
+
+{% block subtitle %}
+{{ model_verbose_name }} List
+{% endblock %}
+
+{% block heading %}
+{{ model_verbose_name|capfirst }} List
+{% endblock %}
+
+{% block subheading %}
+{{ model_verbose_name|capfirst }} Records
+{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-12">
+        <div class="card">
+
+            <!-- Card Header -->
+            <div class="card-header">
+                <div class="row">
+                    <div class="col-sm mt-3">
+                        <h5 class="card-title mb-3">{{ model_verbose_name }} History</h5>
+                    </div>
+                    <div class="col-sm-auto">
+                        {% block buttons %}
+                        {% endblock buttons %}
+                        <!-- Create button section -->
+                        {% with model_class|action_urls_for:request.user as action_urls %}
+                        {% if action_urls.import_excel or action_urls.import_csv %}
+                        <div class="btn-group">
+                          <button type="button" class="btn btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="fa fa-upload"></i> Import
+                          </button>
+                          <ul class="dropdown-menu">
+                            {% if action_urls.import_excel %}
+                              <li>
+                                <a href="?import_excel=True" data-bs-toggle="modal" data-bs-target="#importExcelModal">
+                                  <i class="fa fa-file-excel"></i> Import from Excel
+                                </a>
+                              </li>
+                            {% endif %}
+                            {% if action_urls.import_csv %}
+                              <li>
+                                <a href="?import_csv=True" data-bs-toggle="modal" data-bs-target="#importCsvModal">
+                                  <i class="fa fa-file-csv"></i> Import from CSV
+                                </a>
+                              </li>
+                            {% endif %}
+                          </ul>
+                        </div>
+                        {% endif %}
+                        {% if action_urls.export_excel or action_urls.export_csv %}
+                            <div class="btn-group">
+                              <button type="button" class="btn btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+                                <i class="fa fa-download"></i> Export
+                              </button>&nbsp;
+                              <ul class="dropdown-menu" style="z-index: 1000;">
+                                {% if action_urls.export_excel %}
+                                  <li>
+                                    <a class="dropdown-item" href="?export_excel=true">
+                                      <i class="fa fa-file-excel"></i> Export to Excel
+                                    </a>
+                                  </li>
+                                {% endif %}
+                                {% if action_urls.export_csv %}
+                                  <li>
+                                    <a class="dropdown-item" href="?export_csv=true">
+                                      <i class="fa fa-file-csv"></i> Export to CSV
+                                    </a>
+                                  </li>
+                                {% endif %}
+                              </ul>
+                            </div>
+                        {% endif %}
+
+                        {% if action_urls.create or action_urls.modal_create %}
+                        <div class="d-flex float-end gap-1 mb-4 flex-wrap">
+                            {% if action_urls.use_modal_create %}
+                            <!-- Modal Create Button -->
+                            <button type="button" class="btn btn-primary" data-bs-toggle="modal"
+                                    data-bs-target="#CreateModelForm{{ model_class|get_model_name }}">
+                                <i class="fa fa-plus"></i> Create {{ model_verbose_name }}
+                            </button>
+                            {% model_form_create action_urls.modal_create form model_class %}
+                            {% else %}
+                            <!-- Page Create Button -->
+                            <a href="{% url action_urls.create %}" class="btn btn-primary">
+                                <i class="fa fa-plus"></i> Create {{ model_verbose_name }}
+                            </a>
+                            {% endif %}
+                        </div>
+                        {% endif %}
+                        {% endwith %}
+
+                    </div>
+                </div>
+
+                <!-- Search Form -->
+                <form method="get" id="search-form" class="mt-3">
+                    <div class="input-group">
+                        {% for field in filter_form %}
+                        {{ field|add_class:"form-control" }}
+                        {% endfor %}
+                        <button class="btn btn-primary" type="submit">
+                            <i class="fa fa-search"></i> Search
+                        </button>
+                        <button type="button" id="clear-btn" class="btn btn-danger">
+                            <i class="fa fa-brush"></i> Clear
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Card Body -->
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table id="modelGrid"
+                           class="table m-0 align-middle dataTable border no-footer">
+                        <thead>
+                        {% if object_list %}
+                        <tr>
+                            <th>#</th>
+                            {% for field_name in object_list.0.get_display_fields %}
+                            <th>{{ field_name|format_field_name }}</th>
+                            {% endfor %}
+                            {% block extra_headers %}{% endblock %}
+                            <th>Actions</th>
+                        </tr>
+                        {% endif %}
+                        </thead>
+                        <tbody>
+                        {% for obj in object_list %}
+                        <tr>
+                            <td>{{ forloop.counter }}</td>
+                            {% for field_name in obj.get_display_fields %}
+                            <td>
+                                {% if field_name == 'is_active' %}
+                                {% if obj.is_active %}
+                                <span class="badge bg-success">Active</span>
+                                {% else %}
+                                <span class="badge bg-danger">Inactive</span>
+                                {% endif %}
+                                {% elif field_name == 'status' or field_name == 'state' or field_name == 'stage' or field_name == 'phase' or field_name == 'type' or field_name == 'category' or field_name == 'priority' or field_name == 'level' %}
+                                {{ obj|get_field_value:field_name|get_badge|safe|capfirst }}
+                                {% elif field_name == 'profile_image' %}
+                                <img src="{{obj.profile_image|image_or_placeholder}}" class="img-thumbnail" style="height: 50%;width: 50px;">
+                                {% elif field_name == 'file' %}
+                                {% if obj.file %}
+                                <a href="{{obj.file.url}}" ><i class="fa fa-download"></i>&nbsp;Download</a>
+                                {% else %}
+                                <p>-</p>
+                                {% endif %}
+                                {% elif field_name == 'report_file' %}
+                                {% if obj.report_file %}
+                                <a href="{{obj.report_file.url}}" ><i class="fa fa-download"></i>&nbsp;Download</a>
+                                {% else %}
+                                <p>-</p>
+                                {% endif %}
+                                {% elif field_name in obj.get_choice_fields %}
+                                {{ obj|get_field_value:field_name|get_badge|safe|capfirst }}
+                                {% else %}
+                                {% block conditionals %}
+                                {{ obj|get_field_value:field_name|capfirst }}
+                                {% endblock %}
+                                {% endif %}
+                            </td>
+                            {% endfor %}
+
+                            {% block extra_columns %}
+                            {% endblock %}
+
+                            <!-- Actions -->
+                            <td class="d-flex gap-2">
+                                {% with obj|action_urls_for:request.user as action_urls %}
+                                {% block actions %}{% endblock %}
+
+                                {% if action_urls.detail %}
+                                <a href="{% url action_urls.detail obj.id %}"
+                                   class="btn btn-sm btn-outline-primary"
+                                   title="View">
+                                    <i class="fas fa-eye"></i>
+                                </a>
+                                {% endif %}
+                                {% if action_urls.modal_detail %}
+                                <a data-bs-toggle="modal"
+                                   data-bs-target="#{{ obj|get_model_name }}ModelFormDetail{{ obj.id }}"
+                                   href="javascript:void(0);"
+                                   class="btn btn-sm btn-outline-primary">
+                                    <i class="fas fa-eye"></i>
+                                </a>
+                                {% model_form_detail action_urls.modal_detail obj %}
+                                {% endif %}
+
+                                {% if action_urls.update or action_urls.modal_update %}
+                                {% if action_urls.use_modal_update %}
+                                <!-- Modal Update Button -->
+                                <a data-bs-toggle="modal"
+                                   data-bs-target="#{{ obj|get_model_name }}ModelFormUpdate{{ obj.id }}"
+                                   href="javascript:void(0);"
+                                   class="btn btn-sm btn-outline-success"
+                                   title="Edit">
+                                    <i class="fa fa-edit"></i>
+                                </a>
+                                {% with object_forms|get_item:obj.id as current_form %}
+                                {% model_form_update action_urls.modal_update obj current_form %}
+                                {% endwith %}
+                                {% else %}
+                                <!-- Page Update Button -->
+                                <a href="{% url action_urls.update obj.id %}"
+                                   class="btn btn-sm btn-outline-success"
+                                   title="Edit">
+                                    <i class="fa fa-edit"></i>
+                                </a>
+                                {% endif %}
+                                {% endif %}
+
+                                {% if action_urls.delete %}
+                                <a data-bs-toggle="modal"
+                                   data-bs-target="#ModelFormDelete{{ obj.id }}"
+                                   href="javascript:void(0);"
+                                   class="btn btn-sm btn-outline-danger"
+                                   title="Delete">
+                                    <i class="fa fa-times"></i>
+                                </a>
+                                {% model_form_delete action_urls.delete obj obj.id %}
+                                {% endif %}
+                                {% endwith %}
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="13" class="text-center">
+                                <div id="noresult">
+                                    <div class="text-center py-4">
+                                        <!-- Center container using Flexbox -->
+                                        <div class="d-flex justify-content-center align-items-center mb-3">
+                                            <script src="https://unpkg.com/@dotlottie/player-component@2.7.12/dist/dotlottie-player.mjs"
+                                                    type="module"></script>
+                                            <dotlottie-player
+                                                    src="https://lottie.host/6a9149db-9fcb-4334-9f67-be9bc3f393de/6GkRxcuXZm.lottie"
+                                                    background="transparent" speed="1"
+                                                    style="width: 300px; height: 300px"
+                                                    loop autoplay>
+                                            </dotlottie-player>
+                                        </div>
+                                        <h5 class="mt-2">Sorry! No Result Found</h5>
+                                        <p class="text-muted mb-0">We've searched the database completely
+                                            but did not find any result for you.</p>
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Pagination -->
+            <div class="card-footer d-flex flex-wrap justify-content-between align-items-center">
+                <div class="text-muted">
+                    Showing {{ object_list.start_index }} to {{ object_list.end_index }} of
+                    {{ object_list.paginator.count }} entries
+                </div>
+                <ul class="pagination mb-0">
+                    {% if object_list.has_previous %}
+                    <li class="page-item">
+                        <a class="page-link"
+                           href="{% relative_url object_list.previous_page_number 'page' request.GET.urlencode %}">
+                            Previous
+                        </a>
+                    </li>
+                    {% endif %}
+                    <li class="page-item disabled">
+                        <span class="page-link">
+                            Page {{ object_list.number }} of {{ object_list.paginator.num_pages }}
+                        </span>
+                    </li>
+                    {% if object_list.has_next %}
+                    <li class="page-item">
+                        <a class="page-link"
+                           href="{% relative_url object_list.next_page_number 'page' request.GET.urlencode %}">
+                            Next
+                        </a>
+                    </li>
+                    {% endif %}
+                </ul>
+            </div>
+
+        </div>
+    </div>
+</div>
+<!-- Excel Import Modal -->
+<div class="modal fade" id="importExcelModal" tabindex="-1" aria-labelledby="importExcelLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <form method="POST" enctype="multipart/form-data" action="?import_excel=True">
+      {% csrf_token %}
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">Import from Excel</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <input type="file" name="file" accept=".xlsx" class="form-control" required>
+        </div>
+        <div class="modal-footer">
+          <button type="submit" class="btn btn-primary">Upload</button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- CSV Import Modal -->
+<div class="modal fade" id="importCsvModal" tabindex="-1" aria-labelledby="importCsvLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <form method="POST" enctype="multipart/form-data" action="?import_csv=True">
+      {% csrf_token %}
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">Import from CSV</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <input type="file" name="file" accept=".csv" class="form-control" required>
+        </div>
+        <div class="modal-footer">
+          <button type="submit" class="btn btn-primary">Upload</button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
+ <script>
+        // JavaScript to handle the clearing of the form
+        document.getElementById("clear-btn").addEventListener("click", function () {
+            var form = document.getElementById("search-form");
+
+            // Loop through the form elements and reset their values
+            Array.from(form.elements).forEach(function (element) {
+                if (element.tagName === "INPUT" || element.tagName === "SELECT") {
+                    element.value = "";
+                }
+            });
+
+            // Optionally, submit the form to reset the search parameters
+            form.submit();
+        });
+    </script>
+{% endblock %}

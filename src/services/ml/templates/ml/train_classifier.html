@@ -1,0 +1,59 @@
+<!-- src/services/ml/templates/ml/train_classifier.html -->
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}AI-MARKX | Load Classifier{% endblock %}
+{% block heading %}Load Pre-trained Classifier{% endblock %}
+{% block subheading %}From Notebooks{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-8 mx-auto">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-5">
+                <div class="text-center mb-4">
+                    <i class="fa fa-robot fa-3x text-success mb-3"></i>
+                    <h4>Load Classifier Model</h4>
+                    <p class="text-muted">
+                        Load the pre-trained classifier from your notebooks. Instant!
+                    </p>
+                </div>
+
+                <div class="alert alert-info">
+                    <i class="fa fa-info-circle me-2"></i>
+                    <strong>Models available:</strong>
+                    <ul class="mb-0 mt-2">
+                        {% for model in existing_models %}
+                        <li><code>{{ model }}</code></li>
+                        {% empty %}
+                        <li>No models found. Run notebooks first.</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+
+                <div class="mt-4">
+                    <form method="POST" action="{% url 'ml:train_classifier' %}">
+                        {% csrf_token %}
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-success btn-lg">
+                                <i class="fa fa-play me-2"></i>Load Models
+                            </button>
+                            <a href="{% url 'ml:models' %}" class="btn btn-outline-secondary">
+                                <i class="fa fa-eye me-2"></i>View Models
+                            </a>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="mt-4">
+                    <div class="alert alert-warning">
+                        <i class="fa fa-exclamation-triangle me-2"></i>
+                        <strong>Note:</strong> This loads models from your notebooks.
+                        No training required!
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

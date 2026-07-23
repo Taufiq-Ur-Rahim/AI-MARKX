@@ -1,0 +1,659 @@
+<!-- src/services/analytics/templates/include/sidebar.html -->
+{% load static %}
+<div class="sidebar-wrapper" id="sidebarWrapper">
+    <div class="sidebar-inner">
+        <!-- Logo -->
+        <div class="logo-wrapper">
+            <a href="{% url 'ml:dashboard' %}">
+                <img class="img-fluid" src="{% static 'dashboard/images/logo/logo.png' %}" alt="AI-MARKX">
+            </a>
+            <div class="back-btn" id="sidebarToggle" title="Toggle Sidebar">
+                <i class="fa fa-angle-left"></i>
+            </div>
+        </div>
+
+        <!-- Navigation -->
+        <nav class="sidebar-nav">
+            <ul class="sidebar-menu">
+                <!-- Dashboard -->
+                <li class="menu-item">
+                    <a class="menu-link {% if active_page == 'dashboard' %}active{% endif %}"
+                       href="{% url 'ml:dashboard' %}">
+                        <i class="fa fa-home menu-icon"></i>
+                        <span class="menu-text">Dashboard</span>
+                    </a>
+                </li>
+
+                <!-- Data Management -->
+                <li class="menu-item has-submenu">
+                    <a class="menu-link" href="#">
+                        <i class="fa fa-database menu-icon"></i>
+                        <span class="menu-text">Data Management</span>
+                        <i class="fa fa-chevron-down submenu-arrow"></i>
+                    </a>
+                    <ul class="submenu">
+                        <li>
+                            <a href="{% url 'ml:upload' %}">
+                                <i class="fa fa-upload"></i>
+                                <span>Upload Dataset</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="{% url 'ml:customers' %}">
+                                <i class="fa fa-users"></i>
+                                <span>Customers</span>
+                            </a>
+                        </li>
+                    </ul>
+                </li>
+
+                <!-- Analysis -->
+                <li class="menu-item has-submenu">
+                    <a class="menu-link" href="#">
+                        <i class="fa fa-chart-bar menu-icon"></i>
+                        <span class="menu-text">Analysis</span>
+                        <i class="fa fa-chevron-down submenu-arrow"></i>
+                    </a>
+                    <ul class="submenu">
+                        <li>
+                            <a href="{% url 'ml:pca_lda_results' %}">
+                                <i class="fa fa-chart-pie"></i>
+                                <span>PCA/LDA</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="{% url 'ml:run_pca_lda' %}">
+                                <i class="fa fa-play"></i>
+                                <span>Run Analysis</span>
+                            </a>
+                        </li>
+                    </ul>
+                </li>
+
+                <!-- Machine Learning -->
+                <li class="menu-item has-submenu">
+                    <a class="menu-link" href="#">
+                        <i class="fa fa-brain menu-icon"></i>
+                        <span class="menu-text">Machine Learning</span>
+                        <i class="fa fa-chevron-down submenu-arrow"></i>
+                    </a>
+                    <ul class="submenu">
+                        <li>
+                            <a href="{% url 'ml:models' %}">
+                                <i class="fa fa-cubes"></i>
+                                <span>Models</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="{% url 'ml:train_classifier' %}">
+                                <i class="fa fa-robot"></i>
+                                <span>Train Classifier</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="{% url 'ml:train_regressor' %}">
+                                <i class="fa fa-chart-line"></i>
+                                <span>Train Regressor</span>
+                            </a>
+                        </li>
+                    </ul>
+                </li>
+
+                <!-- Reinforcement Learning -->
+                <li class="menu-item has-submenu">
+                    <a class="menu-link" href="#">
+                        <i class="fa fa-chess-queen menu-icon"></i>
+                        <span class="menu-text">Reinforcement Learning</span>
+                        <i class="fa fa-chevron-down submenu-arrow"></i>
+                    </a>
+                    <ul class="submenu">
+                        <li>
+                            <a href="{% url 'ml:rl_dashboard' %}">
+                                <i class="fa fa-dashboard"></i>
+                                <span>RL Dashboard</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="{% url 'ml:train_rl' %}">
+                                <i class="fa fa-play-circle"></i>
+                                <span>Train Agent</span>
+                            </a>
+                        </li>
+                    </ul>
+                </li>
+
+                <!-- Reports -->
+                <li class="menu-item">
+                    <a class="menu-link {% if active_page == 'reports' %}active{% endif %}"
+                       href="{% url 'ml:reports' %}">
+                        <i class="fa fa-file-alt menu-icon"></i>
+                        <span class="menu-text">Reports</span>
+                    </a>
+                </li>
+            </ul>
+        </nav>
+
+        <!-- Bottom Section - Profile & Logout -->
+        <div class="sidebar-bottom">
+            <div class="sidebar-divider"></div>
+
+            <!-- Profile -->
+            <div class="menu-item">
+                <a class="menu-link" href="{% url 'accounts:account_update' %}">
+                    <i class="fa fa-user-circle menu-icon"></i>
+                    <span class="menu-text">Profile</span>
+                </a>
+            </div>
+
+            <!-- Change Password -->
+            <div class="menu-item">
+                <a class="menu-link" href="{% url 'accounts:password_change' %}">
+                    <i class="fa fa-key menu-icon"></i>
+                    <span class="menu-text">Change Password</span>
+                </a>
+            </div>
+
+            <!-- Logout -->
+            <div class="menu-item">
+                <a class="menu-link logout-link" href="{% url 'accounts:logout' %}">
+                    <i class="fa fa-sign-out-alt menu-icon"></i>
+                    <span class="menu-text">Logout</span>
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* ============================================
+       SIDEBAR STYLES
+    ============================================ */
+
+    /* Sidebar Wrapper */
+    .sidebar-wrapper {
+        position: fixed !important;
+        top: 0 !important;
+        left: 0 !important;
+        height: 100vh !important;
+        width: 260px !important;
+        background: #21334B !important;
+        color: #fff !important;
+        z-index: 1000 !important;
+        transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
+        overflow: hidden !important;
+        display: flex !important;
+        flex-direction: column !important;
+    }
+
+    .sidebar-inner {
+        display: flex !important;
+        flex-direction: column !important;
+        height: 100% !important;
+        overflow: hidden !important;
+    }
+
+    /* Logo */
+    .logo-wrapper {
+        display: flex !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+        padding: 18px 20px !important;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+        flex-shrink: 0 !important;
+        min-height: 70px !important;
+    }
+
+    .logo-wrapper a {
+        display: block !important;
+        flex-shrink: 0 !important;
+    }
+
+    .logo-wrapper img {
+        max-height: 38px !important;
+        width: auto !important;
+        transition: all 0.3s ease !important;
+    }
+
+    /* Toggle Button */
+    .back-btn {
+        cursor: pointer !important;
+        width: 34px !important;
+        height: 34px !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        border-radius: 8px !important;
+        background: rgba(255, 255, 255, 0.08) !important;
+        transition: all 0.3s ease !important;
+        flex-shrink: 0 !important;
+        border: 1px solid rgba(255, 255, 255, 0.06) !important;
+    }
+
+    .back-btn:hover {
+        background: rgba(255, 255, 255, 0.15) !important;
+        transform: scale(1.05) !important;
+    }
+
+    .back-btn i {
+        font-size: 14px !important;
+        color: #fff !important;
+        transition: transform 0.3s ease !important;
+    }
+
+    /* Navigation */
+    .sidebar-nav {
+        flex: 1 !important;
+        overflow-y: auto !important;
+        overflow-x: hidden !important;
+        padding: 10px 0 !important;
+    }
+
+    .sidebar-nav::-webkit-scrollbar {
+        width: 4px !important;
+    }
+
+    .sidebar-nav::-webkit-scrollbar-track {
+        background: transparent !important;
+    }
+
+    .sidebar-nav::-webkit-scrollbar-thumb {
+        background: rgba(255, 255, 255, 0.15) !important;
+        border-radius: 4px !important;
+    }
+
+    /* Menu */
+    .sidebar-menu {
+        list-style: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+    }
+
+    .menu-item {
+        padding: 0 !important;
+        margin: 0 !important;
+    }
+
+    .menu-link {
+        display: flex !important;
+        align-items: center !important;
+        padding: 11px 20px !important;
+        color: rgba(255, 255, 255, 0.7) !important;
+        text-decoration: none !important;
+        transition: all 0.2s ease !important;
+        cursor: pointer !important;
+        gap: 14px !important;
+        font-size: 14px !important;
+        font-weight: 500 !important;
+        border-left: 3px solid transparent !important;
+        position: relative !important;
+    }
+
+    .menu-link:hover {
+        background: rgba(255, 255, 255, 0.06) !important;
+        color: #fff !important;
+        border-left-color: rgba(255, 255, 255, 0.3) !important;
+    }
+
+    .menu-link.active {
+        background: rgba(255, 255, 255, 0.08) !important;
+        color: #fff !important;
+        border-left-color: #4dabf7 !important;
+    }
+
+    .menu-icon {
+        font-size: 18px !important;
+        min-width: 24px !important;
+        text-align: center !important;
+        color: rgba(255, 255, 255, 0.5) !important;
+        transition: color 0.2s ease !important;
+    }
+
+    .menu-link.active .menu-icon {
+        color: #4dabf7 !important;
+    }
+
+    .menu-link:hover .menu-icon {
+        color: rgba(255, 255, 255, 0.8) !important;
+    }
+
+    .menu-text {
+        flex: 1 !important;
+        white-space: nowrap !important;
+    }
+
+    .submenu-arrow {
+        font-size: 12px !important;
+        transition: transform 0.3s ease !important;
+        color: rgba(255, 255, 255, 0.3) !important;
+    }
+
+    .menu-item.open .submenu-arrow {
+        transform: rotate(180deg) !important;
+    }
+
+    /* Submenu */
+    .submenu {
+        list-style: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        background: rgba(0, 0, 0, 0.15) !important;
+        max-height: 0 !important;
+        overflow: hidden !important;
+        transition: max-height 0.3s ease !important;
+    }
+
+    .menu-item.open .submenu {
+        max-height: 300px !important;
+    }
+
+    .submenu li {
+        padding: 0 !important;
+        margin: 0 !important;
+    }
+
+    .submenu li a {
+        display: flex !important;
+        align-items: center !important;
+        padding: 9px 20px 9px 58px !important;
+        color: rgba(255, 255, 255, 0.6) !important;
+        text-decoration: none !important;
+        transition: all 0.2s ease !important;
+        font-size: 13px !important;
+        gap: 12px !important;
+    }
+
+    .submenu li a:hover {
+        background: rgba(255, 255, 255, 0.04) !important;
+        color: #fff !important;
+        padding-left: 62px !important;
+    }
+
+    .submenu li a i {
+        font-size: 14px !important;
+        min-width: 18px !important;
+        text-align: center !important;
+        color: rgba(255, 255, 255, 0.35) !important;
+    }
+
+    .submenu li a:hover i {
+        color: rgba(255, 255, 255, 0.7) !important;
+    }
+
+    /* Bottom Section */
+    .sidebar-bottom {
+        flex-shrink: 0 !important;
+        padding: 10px 0 20px !important;
+        border-top: 1px solid rgba(255, 255, 255, 0.06) !important;
+        margin-top: auto !important;
+    }
+
+    .sidebar-divider {
+        height: 1px !important;
+        margin: 0 20px 10px !important;
+        background: rgba(255, 255, 255, 0.06) !important;
+    }
+
+    .logout-link {
+        color: rgba(255, 100, 100, 0.7) !important;
+    }
+
+    .logout-link:hover {
+        color: #ff6b6b !important;
+        background: rgba(255, 100, 100, 0.08) !important;
+    }
+
+    .logout-link .menu-icon {
+        color: rgba(255, 100, 100, 0.5) !important;
+    }
+
+    .logout-link:hover .menu-icon {
+        color: #ff6b6b !important;
+    }
+
+    /* ============================================
+       MINIMIZED SIDEBAR
+    ============================================ */
+    .sidebar-wrapper.minimized {
+        width: 70px !important;
+    }
+
+    .sidebar-wrapper.minimized .logo-wrapper {
+        padding: 18px 12px !important;
+        justify-content: center !important;
+    }
+
+    .sidebar-wrapper.minimized .logo-wrapper a {
+        display: none !important;
+    }
+
+    .sidebar-wrapper.minimized .back-btn i {
+        transform: rotate(180deg) !important;
+    }
+
+    .sidebar-wrapper.minimized .menu-text,
+    .sidebar-wrapper.minimized .submenu-arrow,
+    .sidebar-wrapper.minimized .submenu span {
+        display: none !important;
+    }
+
+    .sidebar-wrapper.minimized .menu-link {
+        padding: 12px 14px !important;
+        justify-content: center !important;
+        gap: 0 !important;
+    }
+
+    .sidebar-wrapper.minimized .menu-icon {
+        font-size: 20px !important;
+        min-width: auto !important;
+    }
+
+    .sidebar-wrapper.minimized .submenu {
+        max-height: 0 !important;
+        padding: 0 !important;
+    }
+
+    .sidebar-wrapper.minimized .submenu li a {
+        padding: 8px 14px !important;
+        justify-content: center !important;
+    }
+
+    .sidebar-wrapper.minimized .submenu li a i {
+        font-size: 16px !important;
+        margin: 0 !important;
+    }
+
+    .sidebar-wrapper.minimized .sidebar-divider {
+        margin: 8px 14px !important;
+    }
+
+    .sidebar-wrapper.minimized .sidebar-bottom {
+        padding: 10px 0 !important;
+    }
+
+    /* Hover Effect on Minimized */
+    .sidebar-wrapper.minimized:hover {
+        width: 260px !important;
+        box-shadow: 2px 0 20px rgba(0, 0, 0, 0.3) !important;
+    }
+
+    .sidebar-wrapper.minimized:hover .logo-wrapper {
+        justify-content: space-between !important;
+        padding: 18px 20px !important;
+    }
+
+    .sidebar-wrapper.minimized:hover .logo-wrapper a {
+        display: block !important;
+    }
+
+    .sidebar-wrapper.minimized:hover .back-btn i {
+        transform: rotate(0deg) !important;
+    }
+
+    .sidebar-wrapper.minimized:hover .menu-text,
+    .sidebar-wrapper.minimized:hover .submenu-arrow,
+    .sidebar-wrapper.minimized:hover .submenu span {
+        display: inline-block !important;
+    }
+
+    .sidebar-wrapper.minimized:hover .menu-link {
+        padding: 11px 20px !important;
+        justify-content: flex-start !important;
+        gap: 14px !important;
+    }
+
+    .sidebar-wrapper.minimized:hover .menu-icon {
+        font-size: 18px !important;
+        min-width: 24px !important;
+    }
+
+    .sidebar-wrapper.minimized:hover .submenu {
+        max-height: 300px !important;
+    }
+
+    .sidebar-wrapper.minimized:hover .submenu li a {
+        padding: 9px 20px 9px 58px !important;
+        justify-content: flex-start !important;
+    }
+
+    .sidebar-wrapper.minimized:hover .submenu li a i {
+        font-size: 14px !important;
+        margin-right: 12px !important;
+    }
+
+    .sidebar-wrapper.minimized:hover .sidebar-divider {
+        margin: 0 20px 10px !important;
+    }
+
+    .sidebar-wrapper.minimized:hover .sidebar-bottom {
+        padding: 10px 0 20px !important;
+    }
+
+    /* ============================================
+       RESPONSIVE
+    ============================================ */
+    @media (max-width: 991px) {
+        .sidebar-wrapper {
+            transform: translateX(-100%) !important;
+            width: 280px !important;
+        }
+
+        .sidebar-wrapper.open {
+            transform: translateX(0) !important;
+        }
+
+        .sidebar-overlay {
+            display: none !important;
+            position: fixed !important;
+            top: 0 !important;
+            left: 0 !important;
+            right: 0 !important;
+            bottom: 0 !important;
+            background: rgba(0, 0, 0, 0.5) !important;
+            z-index: 999 !important;
+        }
+
+        .sidebar-overlay.active {
+            display: block !important;
+        }
+    }
+</style>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const sidebar = document.getElementById('sidebarWrapper');
+        const toggleBtn = document.getElementById('sidebarToggle');
+        const toggleIcon = toggleBtn ? toggleBtn.querySelector('i') : null;
+        const pageWrapper = document.querySelector('.page-wrapper');
+
+        // ===== SUBMENU TOGGLE =====
+        document.querySelectorAll('.has-submenu > .menu-link').forEach(function(link) {
+            link.addEventListener('click', function(e) {
+                e.preventDefault();
+                const parent = this.closest('.menu-item');
+                if (parent) {
+                    parent.classList.toggle('open');
+                }
+            });
+        });
+
+        // ===== LOAD SAVED STATE =====
+        const isMinimized = localStorage.getItem('sidebarMinimized') === 'true';
+        if (isMinimized && sidebar) {
+            sidebar.classList.add('minimized');
+            if (pageWrapper) {
+                pageWrapper.classList.add('sidebar-minimized');
+            }
+        }
+
+        // ===== TOGGLE SIDEBAR =====
+        function toggleSidebar(e) {
+            if (e) {
+                e.preventDefault();
+                e.stopPropagation();
+            }
+
+            if (!sidebar) return;
+
+            // Toggle sidebar
+            sidebar.classList.toggle('minimized');
+            const minimized = sidebar.classList.contains('minimized');
+
+            // Save state
+            localStorage.setItem('sidebarMinimized', minimized);
+
+            // Toggle page wrapper class
+            if (pageWrapper) {
+                pageWrapper.classList.toggle('sidebar-minimized');
+            }
+
+            // Update toggle icon
+            if (toggleIcon) {
+                toggleIcon.className = minimized ? 'fa fa-angle-right' : 'fa fa-angle-left';
+            }
+
+            // Force reflow for smooth transition
+            void sidebar.offsetWidth;
+
+            // Dispatch resize event for charts
+            setTimeout(function() {
+                window.dispatchEvent(new Event('resize'));
+            }, 350);
+        }
+
+        if (toggleBtn) {
+            toggleBtn.addEventListener('click', toggleSidebar);
+        }
+
+        // ===== KEYBOARD SHORTCUT =====
+        document.addEventListener('keydown', function(e) {
+            if ((e.ctrlKey || e.metaKey) && e.key === 'b') {
+                e.preventDefault();
+                toggleSidebar(e);
+            }
+        });
+
+        // ===== FIX: Handle window resize =====
+        let resizeTimer;
+        window.addEventListener('resize', function() {
+            clearTimeout(resizeTimer);
+            resizeTimer = setTimeout(function() {
+                const isMobile = window.innerWidth < 992;
+                if (isMobile) {
+                    // On mobile, remove padding
+                    if (pageWrapper) {
+                        pageWrapper.classList.remove('sidebar-minimized');
+                    }
+                } else {
+                    // Restore saved state on desktop
+                    const savedState = localStorage.getItem('sidebarMinimized') === 'true';
+                    if (savedState && pageWrapper) {
+                        pageWrapper.classList.add('sidebar-minimized');
+                    }
+                }
+            }, 250);
+        });
+
+        console.log('✅ Sidebar initialized!');
+        console.log('📌 State:', isMinimized ? 'Minimized' : 'Expanded');
+    });
+</script>

@@ -1,0 +1,661 @@
+<!-- src/services/ml/templates/ml/customer_detail.html -->
+{% extends 'base.html' %}
+{% load static %}
+{% load humanize %}
+
+{% block title %}AI-MARKX | Customer {{ customer.customer_id }}{% endblock %}
+
+{% block heading %}Customer Analytics{% endblock %}
+{% block subheading %}Detailed Customer Profile & Insights{% endblock %}
+
+{% block content %}
+<!-- ===== TOP ROW: Customer Header ===== -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card border-0 shadow-sm" style="border-radius: 16px; background: linear-gradient(135deg, #1a2332 0%, #21334B 100%);">
+            <div class="card-body p-4">
+                <div class="row align-items-center">
+                    <div class="col-lg-2 text-center">
+                        <div class="avatar-lg mx-auto">
+                            <div class="avatar-title bg-primary rounded-circle d-flex align-items-center justify-content-center"
+                                 style="width: 80px; height: 80px; margin: 0 auto; box-shadow: 0 4px 15px rgba(77, 171, 247, 0.3);">
+                                <i class="fa fa-user fa-3x text-white"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-4 text-white">
+                        <h3 class="fw-bold mb-1 text-white">Customer #{{ customer.customer_id }}</h3>
+                        <p class="text-white-50 mb-0">
+                            <i class="fa fa-calendar me-1"></i>Joined {{ customer.created_at|date:"F d, Y" }}
+                        </p>
+                        <div class="mt-2">
+                            {% if customer.is_high_value %}
+                                <span class="badge bg-success fs-6 px-3 py-2"><i class="fa fa-crown me-1"></i>High Value Customer</span>
+                            {% else %}
+                                <span class="badge bg-secondary fs-6 px-3 py-2">Standard Customer</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="col-lg-6">
+                        <div class="row g-2">
+                            <div class="col-3">
+                                <div class="bg-white bg-opacity-10 rounded p-2 text-center">
+                                    <small class="text-white-50 d-block">Total Spend</small>
+                                    <h5 class="mb-0 text-white">${{ total_spend|floatformat:0|intcomma }}</h5>
+                                </div>
+                            </div>
+                            <div class="col-3">
+                                <div class="bg-white bg-opacity-10 rounded p-2 text-center">
+                                    <small class="text-white-50 d-block">Avg Transaction</small>
+                                    <h5 class="mb-0 text-white">${{ avg_transaction|floatformat:0|intcomma }}</h5>
+                                </div>
+                            </div>
+                            <div class="col-3">
+                                <div class="bg-white bg-opacity-10 rounded p-2 text-center">
+                                    <small class="text-white-50 d-block">CLV</small>
+                                    <h5 class="mb-0 text-white">${{ customer_lifetime_value|floatformat:0|intcomma }}</h5>
+                                </div>
+                            </div>
+                            <div class="col-3">
+                                <div class="bg-white bg-opacity-10 rounded p-2 text-center">
+                                    <small class="text-white-50 d-block">Frequency</small>
+                                    <h5 class="mb-0 text-white">{{ customer.frequency }}</h5>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ===== MIDDLE ROW: RFM + Category Chart + ML Predictions ===== -->
+<div class="row">
+    <!-- RFM Score -->
+    <div class="col-xl-3 mb-4">
+        <div class="card border-0 shadow-sm h-100" style="border-radius: 16px;">
+            <div class="card-header bg-transparent border-0">
+                <h5 class="mb-0"><i class="fa fa-chart-bar me-2 text-primary"></i>RFM Analysis</h5>
+            </div>
+            <div class="card-body">
+                <div class="row g-2 mb-3">
+                    <div class="col-4">
+                        <div class="text-center p-3 rounded" style="background: linear-gradient(135deg, #f8f9fa, #e9ecef);">
+                            <small class="text-muted d-block">Recency</small>
+                            <h3 class="mb-0 {% if customer.recency < 30 %}text-success{% elif customer.recency < 60 %}text-warning{% else %}text-danger{% endif %}">
+                                {{ customer.recency }}
+                            </h3>
+                            <small class="text-muted">days</small>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="text-center p-3 rounded" style="background: linear-gradient(135deg, #f8f9fa, #e9ecef);">
+                            <small class="text-muted d-block">Frequency</small>
+                            <h3 class="mb-0 {% if customer.frequency > 10 %}text-success{% elif customer.frequency > 5 %}text-warning{% else %}text-secondary{% endif %}">
+                                {{ customer.frequency }}
+                            </h3>
+                            <small class="text-muted">orders</small>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="text-center p-3 rounded" style="background: linear-gradient(135deg, #f8f9fa, #e9ecef);">
+                            <small class="text-muted d-block">Monetary</small>
+                            <h3 class="mb-0 text-primary">${{ customer.monetary|floatformat:0 }}</h3>
+                            <small class="text-muted">total</small>
+                        </div>
+                    </div>
+                </div>
+                <hr>
+                <div class="row g-2">
+                    <div class="col-6">
+                        <div class="p-2 rounded" style="background: #f8f9fa;">
+                            <small class="text-muted d-block">Product Diversity</small>
+                            <h4 class="mb-0">{{ customer.product_diversity }}</h4>
+                            <small class="text-muted">unique products</small>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="p-2 rounded" style="background: #f8f9fa;">
+                            <small class="text-muted d-block">Avg Spend/Order</small>
+                            <h4 class="mb-0">${{ customer.avg_spend|floatformat:0|intcomma }}</h4>
+                            <small class="text-muted">per transaction</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Category Spend Distribution - CHART 1 -->
+    <div class="col-xl-5 mb-4">
+        <div class="card border-0 shadow-sm h-100" style="border-radius: 16px;">
+            <div class="card-header bg-transparent border-0 d-flex justify-content-between align-items-center">
+                <h5 class="mb-0"><i class="fa fa-chart-line me-2 text-primary"></i>Category Spend Distribution</h5>
+                <span class="badge bg-primary">CHART 1</span>
+            </div>
+            <div class="card-body">
+                <div id="categoryChart" style="height: 280px; width: 100%;"></div>
+                <div class="mt-3">
+                    {% for label, value in category_zip %}
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                        <span class="small text-dark">{{ label }}</span>
+                        <span class="small fw-bold text-dark">{{ value|floatformat:1 }}%</span>
+                    </div>
+                    <div class="progress mb-1" style="height: 6px; background-color: #e9ecef; border-radius: 4px;">
+                        <div class="progress-bar"
+                             role="progressbar"
+                             style="width: {{ value }}%; background: linear-gradient(90deg, {% cycle '#4e73df' '#1cc88a' '#36b9cc' '#f6c23e' '#e74a3b' '#858796' %} 0%, {% cycle '#4e73df' '#1cc88a' '#36b9cc' '#f6c23e' '#e74a3b' '#858796' %} 100%); border-radius: 4px;">
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ML Predictions -->
+    <div class="col-xl-4 mb-4">
+        <div class="card border-0 shadow-sm h-100" style="border-radius: 16px;">
+            <div class="card-header bg-transparent border-0">
+                <h5 class="mb-0"><i class="fa fa-robot me-2 text-primary"></i>ML Predictions</h5>
+            </div>
+            <div class="card-body">
+                {% if classification %}
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                        <span class="text-muted small">Classification</span>
+                        <span class="badge {% if classification.predicted_class %}bg-success{% else %}bg-secondary{% endif %} px-3 py-2">
+                            {% if classification.predicted_class %}
+                                <i class="fa fa-crown me-1"></i>High Value
+                            {% else %}
+                                <i class="fa fa-user me-1"></i>Standard
+                            {% endif %}
+                        </span>
+                    </div>
+                    <div class="bg-light rounded p-2">
+                        <div class="d-flex justify-content-between small">
+                            <span class="text-muted">Confidence</span>
+                            <span class="fw-bold">{{ classification.confidence|floatformat:1 }}%</span>
+                        </div>
+                        <div class="progress mt-1" style="height: 4px; background-color: #e9ecef;">
+                            <div class="progress-bar bg-success" role="progressbar" style="width: {{ classification.confidence|floatformat:1 }}%;"></div>
+                        </div>
+                        <div class="d-flex justify-content-between small mt-1">
+                            <span class="text-muted">Low: {{ classification.probability_low|default:0|floatformat:1 }}%</span>
+                            <span class="text-muted">High: {{ classification.probability_high|default:0|floatformat:1 }}%</span>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+
+                {% if regression %}
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                        <span class="text-muted small">Regression</span>
+                        <span class="badge bg-info px-3 py-2">Predicted Spend</span>
+                    </div>
+                    <div class="bg-light rounded p-2 text-center">
+                        <span class="text-muted d-block">Next Quarter Spend</span>
+                        <h4 class="mb-0 text-primary">${{ regression.predicted_spend|floatformat:0|intcomma }}</h4>
+                    </div>
+                </div>
+                {% endif %}
+
+                {% if rl_actions %}
+                <div>
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                        <span class="text-muted small">RL Action</span>
+                        <span class="badge {% if rl_actions.action_taken == 1 %}bg-success{% elif rl_actions.action_taken == 2 %}bg-info{% else %}bg-secondary{% endif %} px-3 py-2">
+                            {% if rl_actions.action_taken == 0 %}
+                                <i class="fa fa-ban me-1"></i>No Action
+                            {% elif rl_actions.action_taken == 1 %}
+                                <i class="fa fa-percent me-1"></i>10% Discount
+                            {% else %}
+                                <i class="fa fa-gift me-1"></i>Free Trial
+                            {% endif %}
+                        </span>
+                    </div>
+                    <div class="bg-light rounded p-2 text-center">
+                        <span class="text-muted d-block">Expected Reward</span>
+                        <h4 class="mb-0 text-success">${{ rl_actions.expected_reward|floatformat:2 }}</h4>
+                    </div>
+                </div>
+                {% endif %}
+
+                {% if not classification and not regression and not rl_actions %}
+                <div class="text-center py-4">
+                    <i class="fa fa-spinner fa-3x text-muted mb-3 d-block"></i>
+                    <p class="text-muted">No predictions available.</p>
+                    <a href="{% url 'ml:customer_predict' customer.customer_id %}" class="btn btn-primary btn-sm">
+                        <i class="fa fa-robot me-2"></i>Generate Prediction
+                    </a>
+                </div>
+                {% else %}
+                <div class="text-center mt-2">
+                    <a href="{% url 'ml:customer_predict' customer.customer_id %}" class="btn btn-outline-primary btn-sm">
+                        <i class="fa fa-sync me-1"></i>Refresh Predictions
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ===== BOTTOM ROW: RL Action Values Chart ===== -->
+<div class="row">
+    <div class="col-12">
+        <div class="card border-0 shadow-sm" style="border-radius: 16px;">
+            <div class="card-header bg-transparent border-0 d-flex justify-content-between align-items-center">
+                <div>
+                    <h5 class="mb-0"><i class="fa fa-chess-queen me-2 text-warning"></i>Reinforcement Learning - Action Values</h5>
+                    <small class="text-muted">Q-Values across actions with feature-based simulation</small>
+                </div>
+                <span class="badge bg-warning">CHART 2</span>
+            </div>
+            <div class="card-body">
+                <div id="qValuesChart" style="height: 320px; width: 100%; min-height: 320px;"></div>
+
+                {% if not rl_actions %}
+                <div class="text-center mt-3">
+                    <i class="fa fa-chess-queen fa-2x text-muted mb-2 d-block"></i>
+                    <p class="text-muted">No RL data available. Generate a prediction first.</p>
+                    <a href="{% url 'ml:customer_predict' customer.customer_id %}" class="btn btn-primary btn-sm">
+                        <i class="fa fa-robot me-2"></i>Generate Prediction
+                    </a>
+                </div>
+                {% else %}
+                <div class="row mt-4">
+                    <div class="col-md-4">
+                        <div class="border rounded p-3 text-center {% if rl_actions.q_values.0 >= rl_actions.q_values.1 and rl_actions.q_values.0 >= rl_actions.q_values.2 %}border-success bg-success bg-opacity-10{% endif %}">
+                            <h6 class="text-muted">No Action</h6>
+                            <h3 class="fw-bold {% if rl_actions.q_values.0 >= rl_actions.q_values.1 and rl_actions.q_values.0 >= rl_actions.q_values.2 %}text-success{% else %}text-dark{% endif %}">
+                                {{ rl_actions.q_values.0|floatformat:2 }}
+                            </h3>
+                            <small class="text-muted">Baseline</small>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="border rounded p-3 text-center {% if rl_actions.q_values.1 >= rl_actions.q_values.0 and rl_actions.q_values.1 >= rl_actions.q_values.2 %}border-success bg-success bg-opacity-10{% endif %}">
+                            <h6 class="text-muted">10% Discount</h6>
+                            <h3 class="fw-bold {% if rl_actions.q_values.1 >= rl_actions.q_values.0 and rl_actions.q_values.1 >= rl_actions.q_values.2 %}text-success{% else %}text-dark{% endif %}">
+                                {{ rl_actions.q_values.1|floatformat:2 }}
+                            </h3>
+                            <small class="text-muted">Revenue + Retention</small>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="border rounded p-3 text-center {% if rl_actions.q_values.2 >= rl_actions.q_values.0 and rl_actions.q_values.2 >= rl_actions.q_values.1 %}border-success bg-success bg-opacity-10{% endif %}">
+                            <h6 class="text-muted">Free Trial</h6>
+                            <h3 class="fw-bold {% if rl_actions.q_values.2 >= rl_actions.q_values.0 and rl_actions.q_values.2 >= rl_actions.q_values.1 %}text-success{% else %}text-dark{% endif %}">
+                                {{ rl_actions.q_values.2|floatformat:2 }}
+                            </h3>
+                            <small class="text-muted">Acquisition</small>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .avatar-title {
+        width: 80px;
+        height: 80px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto;
+    }
+    .progress {
+        border-radius: 4px;
+        background-color: #e9ecef;
+    }
+    .card {
+        border-radius: 16px;
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 30px rgba(0,0,0,0.08) !important;
+    }
+    .border-success {
+        border-color: #28a745 !important;
+    }
+    .bg-opacity-10 {
+        --bs-bg-opacity: 0.1;
+    }
+    .bg-light {
+        background-color: #f8f9fa !important;
+    }
+    .text-white-50 {
+        color: rgba(255,255,255,0.6) !important;
+    }
+    .bg-white.bg-opacity-10 {
+        background-color: rgba(255,255,255,0.08) !important;
+    }
+</style>
+{% endblock %}
+
+{% block js %}
+<script>
+// =============================================
+// CHARTS - RUN IMMEDIATELY
+// =============================================
+(function() {
+    // Wait for DOM to be ready
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', renderCharts);
+    } else {
+        renderCharts();
+    }
+
+    function renderCharts() {
+        // Check if ECharts is loaded
+        if (typeof echarts === 'undefined') {
+            console.error('ECharts is not loaded!');
+            return;
+        }
+
+        try {
+            // =============================================
+            // CHART 1: CATEGORY DISTRIBUTION
+            // =============================================
+            var categoryContainer = document.getElementById('categoryChart');
+            if (categoryContainer) {
+                var categoryChart = echarts.init(categoryContainer);
+                var categoryLabels = {{ category_labels|safe }};
+                var categoryValues = {{ category_values|safe }};
+                var totalSpend = {{ total_spend|default:1 }};
+                var colors = ['#4e73df', '#1cc88a', '#36b9cc', '#f6c23e', '#e74a3b', '#858796'];
+
+                var categoryOption = {
+                    tooltip: {
+                        trigger: 'axis',
+                        formatter: function(params) {
+                            var p = params[0];
+                            return '<strong>' + p.name + '</strong><br/>' +
+                                   'Spend: $' + p.value.toFixed(2) + '<br/>' +
+                                   'Percentage: ' + ((p.value / totalSpend) * 100).toFixed(1) + '%';
+                        }
+                    },
+                    legend: {
+                        data: ['Category Spend'],
+                        bottom: 0,
+                        icon: 'circle',
+                        textStyle: { fontSize: 12, color: '#333' }
+                    },
+                    grid: {
+                        left: '8%',
+                        right: '8%',
+                        bottom: '18%',
+                        top: '5%',
+                        containLabel: true
+                    },
+                    xAxis: {
+                        type: 'category',
+                        data: categoryLabels,
+                        axisLabel: {
+                            fontSize: 12,
+                            fontWeight: '600',
+                            color: '#333'
+                        },
+                        axisLine: { show: true, lineStyle: { color: '#ddd' } }
+                    },
+                    yAxis: {
+                        type: 'value',
+                        name: 'Spend ($)',
+                        nameTextStyle: { fontSize: 11, color: '#666' },
+                        splitLine: {
+                            lineStyle: { color: 'rgba(0,0,0,0.05)', type: 'dashed' }
+                        }
+                    },
+                    series: [{
+                        name: 'Category Spend',
+                        type: 'line',
+                        data: categoryValues,
+                        smooth: true,
+                        smoothMonotone: 'x',
+                        symbol: 'circle',
+                        symbolSize: 12,
+                        lineStyle: {
+                            width: 3,
+                            color: '#4e73df',
+                            shadowBlur: 8,
+                            shadowColor: 'rgba(78, 115, 223, 0.3)'
+                        },
+                        areaStyle: {
+                            color: {
+                                type: 'linear',
+                                x: 0,
+                                y: 0,
+                                x2: 0,
+                                y2: 1,
+                                colorStops: [
+                                    { offset: 0, color: 'rgba(78, 115, 223, 0.3)' },
+                                    { offset: 1, color: 'rgba(78, 115, 223, 0.02)' }
+                                ]
+                            }
+                        },
+                        itemStyle: {
+                            color: function(params) {
+                                return colors[params.dataIndex % colors.length];
+                            },
+                            borderColor: '#fff',
+                            borderWidth: 2
+                        },
+                        markPoint: {
+                            data: [
+                                { type: 'max', name: 'Max Spend' },
+                                { type: 'min', name: 'Min Spend' }
+                            ],
+                            symbol: 'pin',
+                            symbolSize: 45,
+                            itemStyle: {
+                                color: function(params) {
+                                    return params.type === 'max' ? '#28a745' : '#dc3545';
+                                }
+                            },
+                            label: {
+                                formatter: function(params) {
+                                    return '$' + params.value.toFixed(0);
+                                },
+                                fontSize: 10,
+                                fontWeight: 'bold',
+                                color: '#fff'
+                            }
+                        },
+                        markLine: {
+                            data: [{ type: 'average', name: 'Average' }],
+                            lineStyle: {
+                                color: '#ffc107',
+                                type: 'dashed',
+                                width: 2
+                            },
+                            label: {
+                                formatter: function(params) {
+                                    return 'Avg: $' + params.value.toFixed(0);
+                                },
+                                fontSize: 11,
+                                fontWeight: '500',
+                                color: '#ffc107'
+                            }
+                        }
+                    }]
+                };
+                categoryChart.setOption(categoryOption);
+
+                // Store chart reference for resize
+                window.categoryChart = categoryChart;
+            }
+
+            // =============================================
+            // CHART 2: Q-VALUES
+            // =============================================
+            var qContainer = document.getElementById('qValuesChart');
+            if (qContainer) {
+                var qChart = echarts.init(qContainer);
+
+                {% if rl_actions %}
+                var qValues = {{ rl_actions.q_values|safe }};
+                var actionLabels = ['No Action', '10% Discount', 'Free Trial'];
+
+                var qOption = {
+                    tooltip: {
+                        trigger: 'axis',
+                        formatter: function(params) {
+                            var p = params[0];
+                            return '<strong>' + p.name + '</strong><br/>' +
+                                   'Q-Value: ' + p.value.toFixed(2);
+                        }
+                    },
+                    legend: {
+                        data: ['Q-Value'],
+                        bottom: 0,
+                        icon: 'circle',
+                        textStyle: { fontSize: 12, color: '#333' }
+                    },
+                    grid: {
+                        left: '8%',
+                        right: '8%',
+                        bottom: '18%',
+                        top: '5%',
+                        containLabel: true
+                    },
+                    xAxis: {
+                        type: 'category',
+                        data: actionLabels,
+                        axisLabel: {
+                            fontSize: 13,
+                            fontWeight: '600',
+                            color: '#333'
+                        },
+                        axisLine: { show: true, lineStyle: { color: '#ddd' } }
+                    },
+                    yAxis: {
+                        type: 'value',
+                        name: 'Q-Value',
+                        nameTextStyle: { fontSize: 12, fontWeight: '500', color: '#666' },
+                        splitLine: {
+                            lineStyle: { color: 'rgba(0,0,0,0.05)', type: 'dashed' }
+                        }
+                    },
+                    series: [{
+                        name: 'Q-Value',
+                        type: 'line',
+                        data: qValues,
+                        smooth: true,
+                        smoothMonotone: 'x',
+                        symbol: 'circle',
+                        symbolSize: 14,
+                        lineStyle: {
+                            width: 3,
+                            color: '#4e73df',
+                            shadowBlur: 8,
+                            shadowColor: 'rgba(78, 115, 223, 0.3)'
+                        },
+                        areaStyle: {
+                            color: {
+                                type: 'linear',
+                                x: 0,
+                                y: 0,
+                                x2: 0,
+                                y2: 1,
+                                colorStops: [
+                                    { offset: 0, color: 'rgba(78, 115, 223, 0.3)' },
+                                    { offset: 1, color: 'rgba(78, 115, 223, 0.02)' }
+                                ]
+                            }
+                        },
+                        itemStyle: {
+                            color: function(params) {
+                                var colors = ['#6c757d', '#28a745', '#17a2b8'];
+                                return colors[params.dataIndex % colors.length];
+                            },
+                            borderColor: '#fff',
+                            borderWidth: 2
+                        },
+                        markPoint: {
+                            data: [
+                                { type: 'max', name: 'Max Q-Value' },
+                                { type: 'min', name: 'Min Q-Value' }
+                            ],
+                            symbol: 'pin',
+                            symbolSize: 45,
+                            itemStyle: {
+                                color: function(params) {
+                                    return params.type === 'max' ? '#28a745' : '#dc3545';
+                                }
+                            },
+                            label: {
+                                formatter: function(params) {
+                                    return params.value.toFixed(2);
+                                },
+                                fontSize: 10,
+                                fontWeight: 'bold',
+                                color: '#fff'
+                            }
+                        },
+                        markLine: {
+                            data: [{ type: 'average', name: 'Average' }],
+                            lineStyle: {
+                                color: '#ffc107',
+                                type: 'dashed',
+                                width: 2
+                            },
+                            label: {
+                                formatter: function(params) {
+                                    return 'Avg: ' + params.value.toFixed(2);
+                                },
+                                fontSize: 11,
+                                fontWeight: '500',
+                                color: '#ffc107'
+                            }
+                        }
+                    }]
+                };
+                qChart.setOption(qOption);
+                {% else %}
+                // Show "No Data" in chart
+                qChart.setOption({
+                    title: {
+                        text: 'No RL Data Available',
+                        left: 'center',
+                        top: 'center',
+                        textStyle: {
+                            color: '#999',
+                            fontSize: 18,
+                            fontWeight: 'normal'
+                        }
+                    },
+                    xAxis: { show: false },
+                    yAxis: { show: false },
+                    series: []
+                });
+                {% endif %}
+
+                // Store chart reference for resize
+                window.qChart = qChart;
+            }
+
+            // =============================================
+            // RESIZE HANDLER
+            // =============================================
+            window.addEventListener('resize', function() {
+                if (window.categoryChart) window.categoryChart.resize();
+                if (window.qChart) window.qChart.resize();
+            });
+
+            console.log('✅ Customer detail charts rendered successfully!');
+
+        } catch (error) {
+            console.error('Error rendering charts:', error);
+        }
+    }
+})();
+</script>
+{% endblock js %}

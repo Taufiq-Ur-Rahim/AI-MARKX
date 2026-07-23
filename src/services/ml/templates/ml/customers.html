@@ -1,0 +1,345 @@
+<!-- src/services/ml/templates/ml/customers.html -->
+{% extends 'base.html' %}
+{% load static %}
+{% load humanize %}
+
+{% block title %}AI-MARKX | Customers{% endblock %}
+
+{% block heading %}Customer Management{% endblock %}
+{% block subheading %}View and Analyze Customers{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-transparent border-0">
+                <div class="row align-items-center">
+                    <div class="col-md-6">
+                        <h5 class="mb-0"><i class="fa fa-users me-2"></i>All Customers</h5>
+                        <small class="text-muted">Total: {{ paginator.count|default:0 }} customers</small>
+                    </div>
+                    <div class="col-md-6 text-end">
+                        <span class="badge bg-primary fs-6 me-1">{{ paginator.count|default:0 }} Total</span>
+                        <span class="badge bg-success fs-6">{{ high_value_count }} High Value</span>
+                    </div>
+                </div>
+            </div>
+            <div class="card-body">
+                <!-- Search and Filter -->
+                <div class="row g-2 mb-3">
+                    <div class="col-md-5">
+                        <div class="input-group">
+                            <span class="input-group-text bg-light"><i class="fa fa-search"></i></span>
+                            <input type="text" id="searchCustomer" class="form-control"
+                                   placeholder="Search by Customer ID...">
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <select id="filterStatus" class="form-select">
+                            <option value="all">All Customers</option>
+                            <option value="high">⭐ High Value Only</option>
+                            <option value="standard">📌 Standard Only</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="d-flex gap-2">
+                            <button class="btn btn-primary flex-grow-1" onclick="applyFilters()">
+                                <i class="fa fa-filter me-2"></i> Apply Filters
+                            </button>
+                            <button class="btn btn-outline-secondary" onclick="resetFilters()">
+                                <i class="fa fa-undo"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Customer Table -->
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle" id="customerTable">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Customer ID</th>
+                                <th>Recency (Days)</th>
+                                <th>Frequency</th>
+                                <th>Monetary</th>
+                                <th>Diversity</th>
+                                <th>Status</th>
+                                <th class="text-center">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for customer in customers %}
+                            <tr>
+                                <td>
+                                    <code class="fw-bold">{{ customer.customer_id }}</code>
+                                </td>
+                                <td>
+                                    <span class="badge {% if customer.recency < 30 %}bg-success{% elif customer.recency < 60 %}bg-warning{% else %}bg-danger{% endif %}">
+                                        {{ customer.recency }} days
+                                    </span>
+                                </td>
+                                <td>{{ customer.frequency }}</td>
+                                <td>
+                                    <strong>${{ customer.monetary|floatformat:2|intcomma }}</strong>
+                                </td>
+                                <td>{{ customer.product_diversity }}</td>
+                                <td>
+                                    {% if customer.is_high_value %}
+                                        <span class="badge bg-success"><i class="fa fa-crown me-1"></i>High Value</span>
+                                    {% else %}
+                                        <span class="badge bg-secondary">Standard</span>
+                                    {% endif %}
+                                </td>
+                                <td class="text-center">
+                                    <div class="btn-group btn-group-sm" role="group">
+                                        <a href="{% url 'ml:customer_detail' customer.customer_id %}"
+                                           class="btn btn-outline-primary" title="View Details">
+                                            <i class="fa fa-eye"></i>
+                                        </a>
+                                        <a href="{% url 'ml:customer_predict' customer.customer_id %}"
+                                           class="btn btn-outline-success" title="Generate Prediction">
+                                            <i class="fa fa-robot"></i>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="7" class="text-center py-5">
+                                    <i class="fa fa-database fa-4x text-muted mb-3 d-block"></i>
+                                    <h5>No Customers Found</h5>
+                                    <p class="text-muted">Please upload a dataset first to get started.</p>
+                                    <a href="{% url 'ml:upload' %}" class="btn btn-primary">
+                                        <i class="fa fa-upload me-2"></i> Upload Dataset
+                                    </a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Professional Pagination -->
+                {% if customers.has_other_pages %}
+                <div class="row align-items-center mt-3">
+                    <div class="col-md-6">
+                        <p class="text-muted small mb-0">
+                            Showing {{ customers.start_index }} to {{ customers.end_index }} of {{ paginator.count }} customers
+                        </p>
+                    </div>
+                    <div class="col-md-6">
+                        <nav aria-label="Page navigation">
+                            <ul class="pagination justify-content-end mb-0">
+                                {% if customers.has_previous %}
+                                <li class="page-item">
+                                    <a class="page-link" href="?page={{ customers.previous_page_number }}" aria-label="Previous">
+                                        <i class="fa fa-chevron-left"></i>
+                                    </a>
+                                </li>
+                                {% else %}
+                                <li class="page-item disabled">
+                                    <span class="page-link"><i class="fa fa-chevron-left"></i></span>
+                                </li>
+                                {% endif %}
+
+                                {% with page_range=customers.paginator.page_range %}
+                                    {% if customers.number > 3 %}
+                                        <li class="page-item">
+                                            <a class="page-link" href="?page=1">1</a>
+                                        </li>
+                                        {% if customers.number > 4 %}
+                                            <li class="page-item disabled">
+                                                <span class="page-link">…</span>
+                                            </li>
+                                        {% endif %}
+                                    {% endif %}
+
+                                    {% for num in page_range %}
+                                        {% if num >= customers.number|add:'-2' and num <= customers.number|add:'2' %}
+                                            {% if num == customers.number %}
+                                                <li class="page-item active">
+                                                    <span class="page-link">{{ num }}</span>
+                                                </li>
+                                            {% else %}
+                                                <li class="page-item">
+                                                    <a class="page-link" href="?page={{ num }}">{{ num }}</a>
+                                                </li>
+                                            {% endif %}
+                                        {% endif %}
+                                    {% endfor %}
+
+                                    {% if customers.number < customers.paginator.num_pages|add:'-2' %}
+                                        {% if customers.number < customers.paginator.num_pages|add:'-3' %}
+                                            <li class="page-item disabled">
+                                                <span class="page-link">…</span>
+                                            </li>
+                                        {% endif %}
+                                        <li class="page-item">
+                                            <a class="page-link" href="?page={{ customers.paginator.num_pages }}">
+                                                {{ customers.paginator.num_pages }}
+                                            </a>
+                                        </li>
+                                    {% endif %}
+                                {% endwith %}
+
+                                {% if customers.has_next %}
+                                <li class="page-item">
+                                    <a class="page-link" href="?page={{ customers.next_page_number }}" aria-label="Next">
+                                        <i class="fa fa-chevron-right"></i>
+                                    </a>
+                                </li>
+                                {% else %}
+                                <li class="page-item disabled">
+                                    <span class="page-link"><i class="fa fa-chevron-right"></i></span>
+                                </li>
+                                {% endif %}
+                            </ul>
+                        </nav>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .table code {
+        background: #f8f9fa;
+        padding: 2px 8px;
+        border-radius: 4px;
+        font-size: 0.85rem;
+    }
+    .table td {
+        vertical-align: middle;
+        padding: 0.75rem;
+    }
+    .pagination {
+        gap: 4px;
+    }
+    .pagination .page-link {
+        border-radius: 8px;
+        border: 1px solid #e9ecef;
+        color: #21334B;
+        padding: 0.5rem 0.85rem;
+        font-size: 0.9rem;
+        transition: all 0.2s;
+    }
+    .pagination .page-link:hover {
+        background: #f8f9fa;
+        border-color: #21334B;
+        color: #21334B;
+    }
+    .pagination .page-item.active .page-link {
+        background: #21334B;
+        border-color: #21334B;
+        color: white;
+    }
+    .pagination .page-item.disabled .page-link {
+        color: #adb5bd;
+        background: #f8f9fa;
+        cursor: not-allowed;
+    }
+    .pagination .page-item:first-child .page-link,
+    .pagination .page-item:last-child .page-link {
+        border-radius: 8px;
+    }
+    .card {
+        border-radius: 12px;
+    }
+    .card-header {
+        border-bottom: 1px solid #e9ecef;
+        padding: 1rem 1.5rem;
+    }
+    .badge.bg-primary, .badge.bg-success {
+        padding: 0.4rem 0.8rem;
+        font-weight: 500;
+    }
+    .btn-group .btn {
+        border-radius: 6px;
+        margin: 0 1px;
+    }
+    .input-group-text {
+        border-radius: 8px 0 0 8px;
+    }
+    .form-control, .form-select {
+        border-radius: 0 8px 8px 0;
+    }
+    .form-select {
+        border-radius: 8px;
+    }
+    .btn {
+        border-radius: 8px;
+    }
+</style>
+{% endblock %}
+
+{% block js-code %}
+<script>
+    function applyFilters() {
+        var search = $('#searchCustomer').val().toLowerCase().trim();
+        var filter = $('#filterStatus').val();
+        var visibleCount = 0;
+
+        $('#customerTable tbody tr').each(function() {
+            var row = $(this);
+            var customerId = row.find('td:first').text().toLowerCase();
+            var statusBadge = row.find('td:eq(5) span');
+            var isHighValue = statusBadge.hasClass('bg-success');
+
+            var show = true;
+
+            // Search filter
+            if (search && !customerId.includes(search)) {
+                show = false;
+            }
+
+            // Status filter
+            if (filter === 'high' && !isHighValue) {
+                show = false;
+            } else if (filter === 'standard' && isHighValue) {
+                show = false;
+            }
+
+            if (show) {
+                visibleCount++;
+                row.show();
+            } else {
+                row.hide();
+            }
+        });
+
+        // Update results count
+        var totalRows = $('#customerTable tbody tr').length;
+        var message = visibleCount === totalRows ?
+            'Showing all ' + totalRows + ' customers' :
+            'Showing ' + visibleCount + ' of ' + totalRows + ' customers';
+
+        // Show/hide no results message
+        if (visibleCount === 0) {
+            if ($('#noResultsMessage').length === 0) {
+                var noResults = '<tr id="noResultsMessage"><td colspan="7" class="text-center py-4">' +
+                    '<i class="fa fa-search fa-2x text-muted d-block mb-2"></i>' +
+                    'No customers match your filters</td></tr>';
+                $('#customerTable tbody').append(noResults);
+            }
+        } else {
+            $('#noResultsMessage').remove();
+        }
+
+        // Update info message (optional)
+        // You can add a small info text below the table
+    }
+
+    function resetFilters() {
+        $('#searchCustomer').val('');
+        $('#filterStatus').val('all');
+        applyFilters();
+    }
+
+    // Initialize on page load
+    $(document).ready(function() {
+        applyFilters();
+    });
+</script>
+{% endblock %}

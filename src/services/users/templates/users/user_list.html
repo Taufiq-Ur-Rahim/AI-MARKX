@@ -1,0 +1,11 @@
+{% extends 'include/object_list.html' %}
+{% load core_tags %}
+
+
+{% block buttons %}
+{% if request.user.is_superuser or perms.users.add_user %}
+<a href="{% url 'users:user_create' %}" class="btn btn-primary ">
+    <i class="fa fa-plus"></i> Create User
+</a>
+{% endif %}
+{% endblock buttons %}

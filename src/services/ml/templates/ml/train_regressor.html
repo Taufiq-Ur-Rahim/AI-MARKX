@@ -1,0 +1,104 @@
+<!-- src/services/ml/templates/ml/train_regressor.html -->
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}AI-MARKX | Load Regressor{% endblock %}
+{% block heading %}Load Regression Model{% endblock %}
+{% block subheading %}From Notebooks{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-8 mx-auto">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-5">
+                <div class="text-center mb-4">
+                    <i class="fa fa-chart-line fa-3x text-success mb-3"></i>
+                    <h4>Load Regression Model</h4>
+                    <p class="text-muted">
+                        Load pre-trained regression model from your notebooks. Instant!
+                    </p>
+                </div>
+
+                <div class="alert alert-info">
+                    <i class="fa fa-info-circle me-2"></i>
+                    <strong>What gets loaded:</strong>
+                    <ul class="mb-0 mt-2">
+                        <li><i class="fa fa-check text-success me-2"></i>Linear Regression Model <code>(regression_model.pkl)</code></li>
+                        <li><i class="fa fa-check text-success me-2"></i>Model metrics (R², RMSE, MAE)</li>
+                        <li><i class="fa fa-check text-success me-2"></i>Pre-trained from notebook 04</li>
+                    </ul>
+                </div>
+
+                <!-- Status Cards -->
+                <div class="row mt-4">
+                    <div class="col-md-6">
+                        <div class="card bg-light">
+                            <div class="card-body text-center">
+                                <i class="fa fa-file-archive fa-2x {% if has_model %}text-success{% else %}text-muted{% endif %} mb-2"></i>
+                                <h6>Model File</h6>
+                                {% if has_model %}
+                                    <span class="badge bg-success">✅ Found</span>
+                                {% else %}
+                                    <span class="badge bg-warning">⏳ Not Found</span>
+                                    <br>
+                                    <small class="text-muted">Run notebook 04 first</small>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="card bg-light">
+                            <div class="card-body text-center">
+                                <i class="fa fa-database fa-2x {% if regressor_loaded %}text-success{% else %}text-muted{% endif %} mb-2"></i>
+                                <h6>Status</h6>
+                                {% if regressor_loaded %}
+                                    <span class="badge bg-success">✅ Loaded</span>
+                                {% else %}
+                                    <span class="badge bg-secondary">⏳ Not Loaded</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-4">
+                    <form method="POST" action="{% url 'ml:train_regressor' %}">
+                        {% csrf_token %}
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-success btn-lg" {% if not has_model %}disabled{% endif %}>
+                                <i class="fa fa-play me-2"></i>Load Regressor
+                            </button>
+                            <a href="{% url 'ml:models' %}" class="btn btn-outline-secondary">
+                                <i class="fa fa-eye me-2"></i>View Models
+                            </a>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="mt-4">
+                    <div class="alert alert-warning">
+                        <i class="fa fa-exclamation-triangle me-2"></i>
+                        <strong>Note:</strong> This loads models from your notebooks.
+                        <br>
+                        <small>Make sure <code>regression_model.pkl</code> exists in the <code>models/</code> folder.</small>
+                    </div>
+                </div>
+
+                <!-- Prediction Demo -->
+                <div class="mt-4">
+                    <div class="card bg-light">
+                        <div class="card-body">
+                            <h6 class="text-muted">What can you do with the regressor?</h6>
+                            <ul class="mb-0">
+                                <li><i class="fa fa-arrow-right text-success me-2"></i>Predict customer spending</li>
+                                <li><i class="fa fa-arrow-right text-success me-2"></i>Forecast revenue</li>
+                                <li><i class="fa fa-arrow-right text-success me-2"></i>Identify high-spending customers</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

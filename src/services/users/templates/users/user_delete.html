@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+
+{% load i18n %}
+{% load account socialaccount %}
+{% load static %}
+{% load socialaccount %}
+{% load crispy_forms_tags %}
+
+{% block subtitle %}Delete User{% endblock %}
+
+
+{% block content %}
+
+    <div class="text-center mb-4 bg-black bg-opacity-10 p-3 rounded-3">
+        <img alt="logo" src="{% static 'dashboard/images/logo.png' %}" height="100">
+    </div>
+
+    <h1 class="text-center">Delete Account</h1>
+    <div class="text-inverse text-opacity-50 text-center mb-4">
+        For your protection, please enter your credentials.
+    </div>
+
+    <form method="POST">
+
+        {% csrf_token %}
+        {{ form|crispy }}
+        {% if redirect_field_value %}
+            <input type="hidden" name="{{ redirect_field_name }}"
+                   value="{{ redirect_field_value }}"/>
+        {% endif %}
+
+        <button type="submit" class="fld-submit-btn">Submit</button>
+    </form>
+
+{% endblock %}
+
+{% block footer_link %}
+    <div class="text-center mt-2">
+        <p>
+            <a href="/static" class="text-decoration-none"><i class="bi bi-arrow-left"></i> back to site</a>
+            <a href="{% url 'accounts:account_deactivate' %}" class="text-decoration-none"><i class="fa fa-ban"></i>
+                Deactivate Account</a>
+
+        </p>
+    </div>
+{% endblock %}
+
+{% block jsout %}
+    <script>
+        $(document).ready(function () {
+            $("label:contains('*') > span").addClass('text-danger');
+            $("input[type='text'], input[type='tel'], input[type='email'], input[type='password']").addClass('form-control-lg bg-inverse bg-opacity-5');
+        })
+    </script>
+{% endblock %}
+

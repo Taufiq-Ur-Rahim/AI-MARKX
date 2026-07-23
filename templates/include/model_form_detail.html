@@ -1,0 +1,182 @@
+{% load core_tags %}
+{% load crispy_forms_tags %}
+
+<style>
+    /* ---- Modal Wrapper ---- */
+    .modal .modal-content {
+        border-radius: 1rem;
+        border: none;
+        overflow: hidden;
+        box-shadow: 0 1rem 2.5rem rgba(0, 0, 0, 0.15);
+        background: #ffffff;
+    }
+
+    .modal .modal-header h4 i {
+        font-size: 1.3rem;
+    }
+
+    .modal .btn-close {
+        filter: brightness(0) invert(1);
+        opacity: 0.9;
+        transition: 0.2s;
+    }
+
+    .modal .btn-close:hover {
+        opacity: 1;
+        transform: scale(1.1);
+    }
+
+    /* ---- Body ---- */
+    .modal .modal-body {
+        background-color: #f9fafb;
+        padding: 1.8rem;
+        max-height: 80vh;
+        overflow-y: auto;
+    }
+
+    /* ---- Table ---- */
+    .detail-table {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0;
+        background: #fff;
+        border-radius: 0.75rem;
+        overflow: hidden;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+    }
+
+    .detail-table tbody tr:nth-child(even) {
+        background-color: #f8f9fb;
+    }
+
+    .detail-table tbody tr:hover {
+        background-color: #eef4ff;
+        transition: background-color 0.2s ease;
+    }
+
+    .detail-table th,
+    .detail-table td {
+        padding: 1rem 1.25rem;
+        vertical-align: top;
+        border-bottom: 1px solid #e9ecef;
+        font-size: 0.95rem;
+    }
+
+    .detail-table th {
+        width: 30%;
+        font-weight: 600;
+        color: #212529;
+        background-color: #f8f9fa;
+        border-right: 1px solid #e9ecef;
+    }
+
+    .detail-table th i {
+        color: #0d6efd;
+        margin-right: 0.4rem;
+    }
+
+    .detail-table td {
+        color: #495057;
+        word-break: break-word;
+        white-space: pre-wrap;
+    }
+
+    .detail-table tr:last-child th,
+    .detail-table tr:last-child td {
+        border-bottom: none;
+    }
+
+    /* ---- Footer ---- */
+    .modal-footer {
+        background: #f8f9fa;
+        padding: 1rem 1.5rem;
+        border-top: 1px solid #dee2e6;
+        text-align: right;
+    }
+
+    .modal-footer .btn {
+        min-width: 100px;
+        font-weight: 500;
+    }
+
+    /* ---- Scrollbar ---- */
+    .modal-body::-webkit-scrollbar {
+        width: 8px;
+    }
+
+    .modal-body::-webkit-scrollbar-thumb {
+        background: #c1c1c1;
+        border-radius: 5px;
+    }
+
+    .modal-body::-webkit-scrollbar-thumb:hover {
+        background: #999;
+    }
+
+    /* ---- Animation ---- */
+    .modal.fade .modal-dialog {
+        transform: translateY(-10px);
+        opacity: 0;
+        transition: all 0.3s ease-in-out;
+    }
+
+    .modal.fade.show .modal-dialog {
+        transform: translateY(0);
+        opacity: 1;
+    }
+
+    /* ---- Responsive ---- */
+    @media (max-width: 768px) {
+        .detail-table th {
+            width: 40%;
+            padding: 0.85rem 0.9rem;
+        }
+        .detail-table td {
+            padding: 0.85rem 0.9rem;
+        }
+    }
+</style>
+
+<div class="modal fade" id="{{ instance_model_name }}ModelFormDetail{{ instance_id }}" tabindex="-1"
+     aria-labelledby="{{ instance_model_name }}ModelFormDetailLabel{{ instance_id }}" aria-modal="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content">
+
+            <!-- Header -->
+            <div class="modal-header">
+                <h4 class="card-title mb-0">
+                    <i class="ti ti-file-description"></i>
+                    {{ instance_model_name|capfirst }} Detail
+                </h4>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+
+            <!-- Body -->
+            <div class="modal-body">
+                <div class="table-responsive">
+                    <table class="table detail-table align-middle">
+                        <tbody>
+                            {% for field in instance|get_detail_fields_safe %}
+                            <tr>
+                                <th scope="row">
+                                    <i class="ti ti-info-circle"></i>
+                                    {{ field|underscore_to_space|capfirst }}
+                                </th>
+                                <td>{{ instance|get_field_display_value:field }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Footer -->
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                    <i class="ti ti-x"></i> Close
+                </button>
+            </div>
+
+        </div>
+    </div>
+</div>

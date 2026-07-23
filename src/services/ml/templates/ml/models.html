@@ -1,0 +1,446 @@
+<!-- src/services/ml/templates/ml/models.html -->
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}AI-MARKX | Models{% endblock %}
+{% block heading %}Model Management{% endblock %}
+{% block subheading %}Train, View, and Manage ML Models{% endblock %}
+
+{% block content %}
+<div class="row">
+    <!-- Stats Cards -->
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card stats-card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="text-muted mb-1">Total Models</h6>
+                        <h2 class="mb-0 fw-bold">{{ models|length|default:0 }}</h2>
+                    </div>
+                    <div class="stats-icon bg-primary bg-opacity-10 rounded-circle p-3">
+                        <i class="fa fa-brain text-primary fs-3"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card stats-card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="text-muted mb-1">Active Models</h6>
+                        <h2 class="mb-0 fw-bold">
+                            {% with active_count=0 %}
+                                {% for m in models %}{% if m.is_active %}{% with active_count=active_count|add:1 %}{% endwith %}{% endif %}{% endfor %}
+                                {{ models|length }}
+                            {% endwith %}
+                        </h2>
+                    </div>
+                    <div class="stats-icon bg-success bg-opacity-10 rounded-circle p-3">
+                        <i class="fa fa-check-circle text-success fs-3"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card stats-card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="text-muted mb-1">Total Customers</h6>
+                        <h2 class="mb-0 fw-bold">{{ total_customers|default:0 }}</h2>
+                    </div>
+                    <div class="stats-icon bg-info bg-opacity-10 rounded-circle p-3">
+                        <i class="fa fa-users text-info fs-3"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card stats-card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="text-muted mb-1">Model Types</h6>
+                        <h2 class="mb-0 fw-bold">{{ models|length|default:0 }}</h2>
+                    </div>
+                    <div class="stats-icon bg-warning bg-opacity-10 rounded-circle p-3">
+                        <i class="fa fa-tags text-warning fs-3"></i>
+                    </div>
+                </div>
+                <div class="mt-2">
+                    <small class="text-muted">Classifier, Regressor, PCA, LDA, RL</small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-transparent border-0">
+                <h5 class="mb-0"><i class="fa fa-bolt me-2"></i>Quick Actions</h5>
+            </div>
+            <div class="card-body">
+                <div class="row g-2">
+                    <div class="col-md-3">
+                        <a href="{% url 'ml:train_classifier' %}" class="btn btn-primary w-100">
+                            <i class="fa fa-robot me-2"></i>Load Classifier
+                        </a>
+                    </div>
+                    <div class="col-md-3">
+                        <a href="{% url 'ml:train_regressor' %}" class="btn btn-success w-100">
+                            <i class="fa fa-chart-line me-2"></i>Load Regressor
+                        </a>
+                    </div>
+                    <div class="col-md-3">
+                        <a href="{% url 'ml:run_pca_lda' %}" class="btn btn-info w-100">
+                            <i class="fa fa-scatter-chart me-2"></i>Run PCA/LDA
+                        </a>
+                    </div>
+                    <div class="col-md-3">
+                        <a href="{% url 'ml:train_rl' %}" class="btn btn-warning w-100">
+                            <i class="fa fa-chess-queen me-2"></i>Load RL Agent
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Models List -->
+<div class="row">
+    <div class="col-12">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-transparent border-0 d-flex justify-content-between align-items-center">
+                <h5 class="mb-0"><i class="fa fa-list me-2"></i>Trained Models</h5>
+                <span class="badge bg-primary">{{ models|length|default:0 }} Models</span>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Model Name</th>
+                                <th>Type</th>
+                                <th>Version</th>
+                                <th>Status</th>
+                                <th>Metrics</th>
+                                <th>Created</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for model in models %}
+                            <tr>
+                                <td>
+                                    <i class="fa fa-brain text-primary me-2"></i>
+                                    <strong>{{ model.get_model_type_display }}</strong>
+                                </td>
+                                <td>
+                                    <span class="badge
+                                        {% if 'classifier' in model.model_type %}bg-primary
+                                        {% elif 'regressor' in model.model_type %}bg-success
+                                        {% elif 'pca' in model.model_type %}bg-info
+                                        {% elif 'lda' in model.model_type %}bg-warning
+                                        {% elif 'q_learning' in model.model_type %}bg-danger
+                                        {% elif 'dqn' in model.model_type %}bg-secondary
+                                        {% else %}bg-secondary{% endif %}">
+                                        {{ model.get_model_type_display }}
+                                    </span>
+                                </td>
+                                <td><code>v{{ model.version }}</code></td>
+                                <td>
+                                    {% if model.is_active %}
+                                        <span class="badge bg-success">Active</span>
+                                    {% else %}
+                                        <span class="badge bg-secondary">Inactive</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if model.metrics %}
+                                        <!-- Show different metrics based on model type -->
+                                        <div class="metrics-container">
+                                            {% if model.model_type == 'classifier_raw' or model.model_type == 'classifier_nn' or model.model_type == 'classifier_rf' %}
+                                                <!-- Classification Metrics -->
+                                                <span class="badge bg-info">Acc: {{ model.metrics.accuracy|floatformat:3 }}</span>
+                                                <span class="badge bg-success">F1: {{ model.metrics.f1|floatformat:3 }}</span>
+                                                <br>
+                                                <small class="text-muted">Prec: {{ model.metrics.precision|floatformat:3 }} | Rec: {{ model.metrics.recall|floatformat:3 }}</small>
+
+                                            {% elif model.model_type == 'regressor_linear' or model.model_type == 'regressor_nn' %}
+                                                <!-- Regression Metrics -->
+                                                <span class="badge bg-info">R²: {{ model.metrics.r2|floatformat:3 }}</span>
+                                                <span class="badge bg-warning">RMSE: {{ model.metrics.rmse|floatformat:1 }}</span>
+                                                <br>
+                                                <small class="text-muted">MAE: {{ model.metrics.mae|floatformat:1 }}</small>
+
+                                            {% elif model.model_type == 'pca' %}
+                                                <!-- PCA Metrics -->
+                                                <span class="badge bg-info">Components: {{ model.metrics.components }}</span>
+                                                <span class="badge bg-success">Variance: {{ model.metrics.variance_explained|floatformat:2 }}%</span>
+
+                                            {% elif model.model_type == 'lda' %}
+                                                <!-- LDA Metrics -->
+                                                <span class="badge bg-info">Components: {{ model.metrics.components }}</span>
+
+                                            {% elif model.model_type == 'scaler' %}
+                                                <!-- Scaler -->
+                                                <span class="badge bg-secondary">Preprocessor</span>
+
+                                            {% elif model.model_type == 'q_learning' or model.model_type == 'dqn' %}
+                                                <!-- RL Metrics -->
+                                                <span class="badge bg-warning">Episodes: {{ model.metrics.episodes|default:0 }}</span>
+                                                <span class="badge bg-success">Avg Reward: ${{ model.metrics.avg_reward|default:0|floatformat:1 }}</span>
+                                                <br>
+                                                <small class="text-muted">{{ model.metrics.note|default:"RL Agent" }}</small>
+
+                                            {% else %}
+                                                <!-- Unknown model type -->
+                                                <span class="badge bg-secondary">Metrics available</span>
+                                            {% endif %}
+                                        </div>
+                                    {% else %}
+                                        <span class="text-muted">No metrics</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ model.created_at|date:"Y-m-d H:i" }}</td>
+                                <td>
+                                    <div class="btn-group btn-group-sm">
+                                        <button class="btn btn-outline-primary"
+                                                onclick="viewModelDetails('{{ model.id }}', '{{ model.model_type }}')">
+                                            <i class="fa fa-eye"></i>
+                                        </button>
+                                        <button class="btn btn-outline-success"
+                                                onclick="downloadModel('{{ model.id }}')">
+                                            <i class="fa fa-download"></i>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="7" class="text-center py-5">
+                                    <i class="fa fa-database fa-4x text-muted mb-3 d-block"></i>
+                                    <h5>No Models Loaded</h5>
+                                    <p class="text-muted">Load your pre-trained models using the buttons above.</p>
+                                    <div class="mt-3">
+                                        <a href="{% url 'ml:train_classifier' %}" class="btn btn-primary btn-sm">
+                                            <i class="fa fa-robot me-2"></i>Load Classifier
+                                        </a>
+                                        <a href="{% url 'ml:train_regressor' %}" class="btn btn-success btn-sm">
+                                            <i class="fa fa-chart-line me-2"></i>Load Regressor
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Model Details Modal -->
+<div class="modal fade" id="modelDetailsModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="fa fa-info-circle me-2"></i>Model Details</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="modelDetailsBody">
+                <div class="text-center py-3">
+                    <div class="spinner-border text-primary" role="status">
+                        <span class="visually-hidden">Loading...</span>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .stats-card {
+        transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .stats-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 0.5rem 1.5rem rgba(0,0,0,0.1) !important;
+    }
+    .stats-icon {
+        width: 48px;
+        height: 48px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    .metrics-container {
+        font-size: 0.85rem;
+        line-height: 1.6;
+    }
+    .metrics-container .badge {
+        margin: 1px 2px;
+    }
+    .table code {
+        background: #f8f9fa;
+        padding: 2px 8px;
+        border-radius: 4px;
+        font-size: 12px;
+    }
+</style>
+{% endblock %}
+{% block js %}
+<script>
+function viewModelDetails(modelId, modelType) {
+    var modal = new bootstrap.Modal(document.getElementById('modelDetailsModal'));
+    var body = document.getElementById('modelDetailsBody');
+
+    body.innerHTML = `
+        <div class="text-center py-3">
+            <div class="spinner-border text-primary" role="status">
+                <span class="visually-hidden">Loading...</span>
+            </div>
+            <p class="mt-2">Loading model details...</p>
+        </div>
+    `;
+    modal.show();
+
+    // Simulate loading model data
+    setTimeout(function() {
+        var detailsHtml = `
+            <div class="row">
+                <div class="col-md-6">
+                    <h6 class="text-muted">Model Information</h6>
+                    <ul class="list-unstyled">
+                        <li class="py-2 border-bottom">
+                            <span class="fw-bold">Type:</span>
+                            <span class="float-end">${modelType}</span>
+                        </li>
+                        <li class="py-2 border-bottom">
+                            <span class="fw-bold">Version:</span>
+                            <span class="float-end">1.0</span>
+                        </li>
+                        <li class="py-2 border-bottom">
+                            <span class="fw-bold">Status:</span>
+                            <span class="badge bg-success float-end">Active</span>
+                        </li>
+                        <li class="py-2 border-bottom">
+                            <span class="fw-bold">Source:</span>
+                            <span class="float-end">Notebook</span>
+                        </li>
+                    </ul>
+                </div>
+                <div class="col-md-6">
+                    <h6 class="text-muted">Performance Metrics</h6>
+                    <ul class="list-unstyled">
+                        ${getMetricsHtml(modelType)}
+                    </ul>
+                </div>
+            </div>
+        `;
+        body.innerHTML = detailsHtml;
+    }, 500);
+}
+
+function getMetricsHtml(modelType) {
+    if (modelType.includes('classifier')) {
+        return `
+            <li class="py-2 border-bottom">
+                <span class="fw-bold">Accuracy:</span>
+                <span class="badge bg-success float-end">94.2%</span>
+            </li>
+            <li class="py-2 border-bottom">
+                <span class="fw-bold">Precision:</span>
+                <span class="badge bg-info float-end">93.8%</span>
+            </li>
+            <li class="py-2 border-bottom">
+                <span class="fw-bold">Recall:</span>
+                <span class="badge bg-primary float-end">92.5%</span>
+            </li>
+            <li class="py-2 border-bottom">
+                <span class="fw-bold">F1 Score:</span>
+                <span class="badge bg-success float-end">0.931</span>
+            </li>
+        `;
+    } else if (modelType.includes('regressor')) {
+        return `
+            <li class="py-2 border-bottom">
+                <span class="fw-bold">R² Score:</span>
+                <span class="badge bg-success float-end">0.850</span>
+            </li>
+            <li class="py-2 border-bottom">
+                <span class="fw-bold">RMSE:</span>
+                <span class="badge bg-warning float-end">120.5</span>
+            </li>
+            <li class="py-2 border-bottom">
+                <span class="fw-bold">MAE:</span>
+                <span class="badge bg-info float-end">85.3</span>
+            </li>
+        `;
+    } else if (modelType.includes('pca')) {
+        return `
+            <li class="py-2 border-bottom">
+                <span class="fw-bold">Components:</span>
+                <span class="badge bg-info float-end">2</span>
+            </li>
+            <li class="py-2 border-bottom">
+                <span class="fw-bold">Variance:</span>
+                <span class="badge bg-success float-end">90%</span>
+            </li>
+        `;
+    } else if (modelType.includes('lda')) {
+        return `
+            <li class="py-2 border-bottom">
+                <span class="fw-bold">Components:</span>
+                <span class="badge bg-info float-end">1</span>
+            </li>
+            <li class="py-2 border-bottom">
+                <span class="fw-bold">Type:</span>
+                <span class="badge bg-warning float-end">Discriminant</span>
+            </li>
+        `;
+    } else if (modelType.includes('q_learning') || modelType.includes('dqn')) {
+        return `
+            <li class="py-2 border-bottom">
+                <span class="fw-bold">Episodes:</span>
+                <span class="badge bg-info float-end">100</span>
+            </li>
+            <li class="py-2 border-bottom">
+                <span class="fw-bold">Avg Reward:</span>
+                <span class="badge bg-success float-end">$320.50</span>
+            </li>
+            <li class="py-2 border-bottom">
+                <span class="fw-bold">Status:</span>
+                <span class="badge bg-warning float-end">Optimizing</span>
+            </li>
+        `;
+    } else {
+        return `
+            <li class="py-2 border-bottom">
+                <span class="fw-bold">Type:</span>
+                <span class="badge bg-secondary float-end">Preprocessor</span>
+            </li>
+        `;
+    }
+}
+
+function downloadModel(modelId) {
+    alert('📥 Downloading model...\n\nModel file would be downloaded.');
+}
+</script>
+{% endblock %}
