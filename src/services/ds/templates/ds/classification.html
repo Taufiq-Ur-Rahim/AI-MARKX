@@ -4,16 +4,21 @@
 {% block subheading %}Confusion matrix and classification performance metrics{% endblock %}
 {% block content %}
 <div class="card border-0 shadow-sm mb-4">
-    <div class="card-body"><h5>Run a classification experiment</h5>
+    <div class="card-body">
+        <h5>Run a classification experiment</h5>
         <p class="text-muted">The target is High Value (top 20% by Monetary). Monetary and Avg Spend are excluded from
             input features to avoid direct target leakage.</p>
-        <form class="row g-3 align-items-end" method="post">{% csrf_token %}
-            <div class="col-md-5"><label class="form-label" for="model">Classification algorithm</label><select
-                    class="form-select" id="model" name="model">
-                <option if selected_model== value="logistic" {%
-                'logistic' %}selected{% endif %}>Logistic Regression</option>
-                <option if selected_model== value="random_forest" {%
-                'random_forest' %}selected{% endif %}>Random Forest Classifier</option></select></div>
+        <form class="row g-3 align-items-end" method="post">
+            {% csrf_token %}
+            <div class="col-md-5">
+                <label class="form-label" for="model">Classification algorithm</label>
+                <select class="form-select" id="model" name="model">
+                    <option if selected_model== value="logistic" {%
+                    "logistic" %}selected{% endif %}>Logistic Regression</option>
+                    <option if selected_model== value="random_forest" {%
+                    "random_forest" %}selected{% endif %}>Random Forest Classifier</option>
+                </select>
+            </div>
             <div class="col-md-4">
                 <button class="btn btn-primary" type="submit"><i class="fa fa-play me-2"></i>Run Evaluation</button>
             </div>
@@ -24,8 +29,18 @@
 <div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
     <div><h5 class="mb-1">{{ result.model_name }}</h5><small class="text-muted">Train: {{ result.train_count }} | Test:
         {{ result.test_count }} | High-value threshold: {{ result.threshold }}</small></div>
-    <span class="badge bg-success p-2">Evaluation completed</span></div>
+    <span class="badge bg-success p-2">Evaluation completed</span>
+</div>
 <div class="row g-3 mb-4">
+    {% for metric, value in result.metrics.items %}
+    <div class="col-xl-3 col-md-6">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body"><small class="text-muted">{{ metric }}</small>
+                <div class="fs-3 fw-bold">{{ value|floatformat:4 }}</div>
+            </div>
+        </div>
+    </div>
+    {% empty %}
     <div class="col-xl-3 col-md-6">
         <div class="card border-0 shadow-sm">
             <div class="card-body"><small class="text-muted">Accuracy</small>
@@ -54,6 +69,7 @@
             </div>
         </div>
     </div>
+    {% endfor %}
 </div>
 <div class="row g-3 mb-4">
     <div class="col-lg-6">
@@ -92,8 +108,8 @@
                         </tbody>
                     </table>
                 </div>
-                <p class="text-muted small mb-0">Correct predictions are on the diagonal (TN and TP). Off-diagonal
-                    values are classification errors.</p></div>
+                <p class="text-muted small mb-0">Correct predictions are on the diagonal. Off-diagonal values are
+                    errors.</p></div>
         </div>
     </div>
     <div class="col-lg-6">
@@ -160,7 +176,7 @@
 </div>
 {% endif %}
 <div class="alert alert-info mt-4 mb-0"><strong>Metric definitions:</strong> Accuracy = (TP + TN) / all predictions.
-    Precision = TP / (TP + FP). Recall/Sensitivity = TP / (TP + FN). Specificity = TN / (TN + FP). F1-score is the
-    harmonic mean of precision and recall.
+    Precision = TP / (TP + FP). Recall = TP / (TP + FN). Specificity = TN / (TN + FP). F1-score is the harmonic mean of
+    precision and recall.
 </div>
 {% endblock %}

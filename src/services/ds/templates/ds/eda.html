@@ -1,272 +1,35 @@
 {% extends "base.html" %}
 {% load humanize %}
 {% block title %}AI-MARKX | Exploratory Data Analysis{% endblock %}
-{% block js %}
-{% if report %}
-<script>
-    document.addEventListener("DOMContentLoaded", function () {
-        if (typeof echarts === "undefined") return;
-        const countryElement = document.getElementById("dsCountryChart");
-        const categoryElement = document.getElementById("dsCategoryChart");
-        if (countryElement) {
-            const chart = echarts.init(countryElement);
-            chart.setOption({
-                tooltip: {trigger: "axis"},
-                grid: {left: 45, right: 20, top: 20, bottom: 75},
-                xAxis: {type: "category", data: {
-            {
-                report.country_labels_json | safe
-            }
-        },
-            axisLabel: {
-                rotate: 30
-            }
-        },
-            yAxis: {
-                type: "value", name
-            :
-                "Records"
-            }
-        ,
-            series: [{name: "Transaction lines", type: "bar", data: {{report.country_values_json | safe}
-        },
-            itemStyle: {
-                borderRadius: [5, 5, 0, 0]
-            }
-        }]
-        })
-            ;
-            window.addEventListener("resize", function () {
-                chart.resize();
-            });
-        }
-        if (categoryElement) {
-            const chart = echarts.init(categoryElement);
-            chart.setOption({
-                tooltip: {
-                    trigger: "axis", valueFormatter: function (value) {
-                        return value + "%";
-                    }
-                },
-                grid: {left: 45, right: 20, top: 20, bottom: 65},
-                xAxis: {type: "category", data: {
-            {
-                report.category_labels_json | safe
-            }
-        },
-            axisLabel: {
-                rotate: 25
-            }
-        },
-            yAxis: {
-                type: "value", name
-            :
-                "Average spend (%)"
-            }
-        ,
-            series: [{name: "Average category spend", type: "bar", data: {{report.category_values_json | safe}
-        },
-            itemStyle: {
-                borderRadius: [5, 5, 0, 0]
-            }
-        }]
-        })
-            ;
-            window.addEventListener("resize", function () {
-                chart.resize();
-            });
-        }
-    });
-</script>
-{% endif %}
-{% endblock %}
 {% block heading %}Exploratory Data Analysis{% endblock %}
-{% block js %}
-{% if report %}
-<script>
-    document.addEventListener("DOMContentLoaded", function () {
-        if (typeof echarts === "undefined") return;
-        const countryElement = document.getElementById("dsCountryChart");
-        const categoryElement = document.getElementById("dsCategoryChart");
-        if (countryElement) {
-            const chart = echarts.init(countryElement);
-            chart.setOption({
-                tooltip: {trigger: "axis"},
-                grid: {left: 45, right: 20, top: 20, bottom: 75},
-                xAxis: {type: "category", data: {
-            {
-                report.country_labels_json | safe
-            }
-        },
-            axisLabel: {
-                rotate: 30
-            }
-        },
-            yAxis: {
-                type: "value", name
-            :
-                "Records"
-            }
-        ,
-            series: [{name: "Transaction lines", type: "bar", data: {{report.country_values_json | safe}
-        },
-            itemStyle: {
-                borderRadius: [5, 5, 0, 0]
-            }
-        }]
-        })
-            ;
-            window.addEventListener("resize", function () {
-                chart.resize();
-            });
-        }
-        if (categoryElement) {
-            const chart = echarts.init(categoryElement);
-            chart.setOption({
-                tooltip: {
-                    trigger: "axis", valueFormatter: function (value) {
-                        return value + "%";
-                    }
-                },
-                grid: {left: 45, right: 20, top: 20, bottom: 65},
-                xAxis: {type: "category", data: {
-            {
-                report.category_labels_json | safe
-            }
-        },
-            axisLabel: {
-                rotate: 25
-            }
-        },
-            yAxis: {
-                type: "value", name
-            :
-                "Average spend (%)"
-            }
-        ,
-            series: [{name: "Average category spend", type: "bar", data: {{report.category_values_json | safe}
-        },
-            itemStyle: {
-                borderRadius: [5, 5, 0, 0]
-            }
-        }]
-        })
-            ;
-            window.addEventListener("resize", function () {
-                chart.resize();
-            });
-        }
-    });
-</script>
-{% endif %}
-{% endblock %}
-{% block subheading %}Understand transaction patterns and customer behavior{% endblock %}
-{% block js %}
-{% if report %}
-<script>
-    document.addEventListener("DOMContentLoaded", function () {
-        if (typeof echarts === "undefined") return;
-        const countryElement = document.getElementById("dsCountryChart");
-        const categoryElement = document.getElementById("dsCategoryChart");
-        if (countryElement) {
-            const chart = echarts.init(countryElement);
-            chart.setOption({
-                tooltip: {trigger: "axis"},
-                grid: {left: 45, right: 20, top: 20, bottom: 75},
-                xAxis: {type: "category", data: {
-            {
-                report.country_labels_json | safe
-            }
-        },
-            axisLabel: {
-                rotate: 30
-            }
-        },
-            yAxis: {
-                type: "value", name
-            :
-                "Records"
-            }
-        ,
-            series: [{name: "Transaction lines", type: "bar", data: {{report.country_values_json | safe}
-        },
-            itemStyle: {
-                borderRadius: [5, 5, 0, 0]
-            }
-        }]
-        })
-            ;
-            window.addEventListener("resize", function () {
-                chart.resize();
-            });
-        }
-        if (categoryElement) {
-            const chart = echarts.init(categoryElement);
-            chart.setOption({
-                tooltip: {
-                    trigger: "axis", valueFormatter: function (value) {
-                        return value + "%";
-                    }
-                },
-                grid: {left: 45, right: 20, top: 20, bottom: 65},
-                xAxis: {type: "category", data: {
-            {
-                report.category_labels_json | safe
-            }
-        },
-            axisLabel: {
-                rotate: 25
-            }
-        },
-            yAxis: {
-                type: "value", name
-            :
-                "Average spend (%)"
-            }
-        ,
-            series: [{name: "Average category spend", type: "bar", data: {{report.category_values_json | safe}
-        },
-            itemStyle: {
-                borderRadius: [5, 5, 0, 0]
-            }
-        }]
-        })
-            ;
-            window.addEventListener("resize", function () {
-                chart.resize();
-            });
-        }
-    });
-</script>
-{% endif %}
-{% endblock %}
+{% block subheading %}Understand transaction patterns, product performance and customer behavior{% endblock %}
 {% block content %}
 {% if error %}
 <div class="alert alert-danger">{{ error }}</div>{% endif %}
 {% if report %}
 <div class="row g-3 mb-4">
-    <div class="col-md-3">
+    <div class="col-xl-3 col-md-6">
         <div class="card border-0 shadow-sm">
-            <div class="card-body"><small class="text-muted">Clean transactions</small>
+            <div class="card-body"><small class="text-muted">Clean transaction lines</small>
                 <div class="fs-3 fw-bold">{{ report.transaction_count|intcomma }}</div>
             </div>
         </div>
     </div>
-    <div class="col-md-3">
+    <div class="col-xl-3 col-md-6">
         <div class="card border-0 shadow-sm">
-            <div class="card-body"><small class="text-muted">Unique customers</small>
+            <div class="card-body"><small class="text-muted">Customers</small>
                 <div class="fs-3 fw-bold">{{ report.customer_count|intcomma }}</div>
             </div>
         </div>
     </div>
-    <div class="col-md-3">
+    <div class="col-xl-3 col-md-6">
         <div class="card border-0 shadow-sm">
             <div class="card-body"><small class="text-muted">Total revenue</small>
                 <div class="fs-3 fw-bold">{{ report.total_revenue|floatformat:2|intcomma }}</div>
             </div>
         </div>
     </div>
-    <div class="col-md-3">
+    <div class="col-xl-3 col-md-6">
         <div class="card border-0 shadow-sm">
             <div class="card-body"><small class="text-muted">Average line value</small>
                 <div class="fs-3 fw-bold">{{ report.average_order_line|floatformat:2|intcomma }}</div>
@@ -274,71 +37,44 @@
         </div>
     </div>
 </div>
-<div class="row g-3 mb-4">
-    <div class="col-xl-7">
-        <div class="card border-0 shadow-sm h-100">
-            <div class="card-header bg-transparent"><h5 class="mb-0">Descriptive statistics</h5><small
-                    class="text-muted">Quantity, UnitPrice and TotalPrice</small></div>
-            <div class="table-responsive">
-                <table class="table table-sm table-hover mb-0">
-                    <thead>
-                    <tr>
-                        <th>Statistic</th>
-                        <th>Quantity</th>
-                        <th>Unit price</th>
-                        <th>Total price</th>
-                    </tr>
-                    </thead>
-                    <tbody>{% for row in report.descriptive_stats %}
-                    <tr>
-                        <th>{{ row.stat|title }}</th>
-                        <td>{{ row.Quantity|floatformat:2|intcomma }}</td>
-                        <td>{{ row.UnitPrice|floatformat:2|intcomma }}</td>
-                        <td>{{ row.TotalPrice|floatformat:2|intcomma }}</td>
-                    </tr>
-                    {% endfor %}
-                    </tbody>
-                </table>
-            </div>
-        </div>
-    </div>
-    <div class="col-xl-5">
-        <div class="card border-0 shadow-sm h-100">
-            <div class="card-header bg-transparent"><h5 class="mb-0">Top countries by transaction lines</h5></div>
-            <div class="table-responsive">
-                <table class="table table-sm mb-0">
-                    <thead>
-                    <tr>
-                        <th>Country</th>
-                        <th class="text-end">Records</th>
-                    </tr>
-                    </thead>
-                    <tbody>{% for item in report.top_countries %}
-                    <tr>
-                        <td>{{ item.name }}</td>
-                        <td class="text-end">{{ item.count|intcomma }}</td>
-                    </tr>
-                    {% endfor %}
-                    </tbody>
-                </table>
-            </div>
-        </div>
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-header bg-transparent"><h5 class="mb-0">Descriptive statistics</h5></div>
+    <div class="table-responsive">
+        <table class="table table-sm table-hover mb-0">
+            <thead>
+            <tr>
+                <th>Statistic</th>
+                <th>Quantity</th>
+                <th>Unit price</th>
+                <th>Line total</th>
+            </tr>
+            </thead>
+            <tbody>{% for row in report.descriptive_stats %}
+            <tr>
+                <th>{{ row.stat|capfirst }}</th>
+                <td>{{ row.Quantity|floatformat:2|intcomma }}</td>
+                <td>{{ row.UnitPrice|floatformat:2|intcomma }}</td>
+                <td>{{ row.TotalPrice|floatformat:2|intcomma }}</td>
+            </tr>
+            {% endfor %}
+            </tbody>
+        </table>
     </div>
 </div>
 <div class="row g-3 mb-4">
     <div class="col-lg-6">
-        <div class="card border-0 shadow-sm">
-            <div class="card-header bg-transparent"><h5 class="mb-0">Transaction distribution by country</h5></div>
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-transparent"><h5 class="mb-0">Transactions by country</h5></div>
             <div class="card-body">
-                <div id="dsCountryChart" style="height:300px"></div>
+                <div id="dsCountryChart" style="height:320px"></div>
             </div>
         </div>
     </div>
     <div class="col-lg-6">
-        <div class="card border-0 shadow-sm">
+        <div class="card border-0 shadow-sm h-100">
             <div class="card-header bg-transparent"><h5 class="mb-0">Average customer category spend</h5></div>
             <div class="card-body">
-                <div id="dsCategoryChart" style="height:300px"></div>
+                <div id="dsCategoryChart" style="height:320px"></div>
             </div>
         </div>
     </div>
@@ -351,7 +87,7 @@
                 <table class="table table-sm mb-0">
                     <thead>
                     <tr>
-                        <th>Product description</th>
+                        <th>Product</th>
                         <th class="text-end">Quantity</th>
                     </tr>
                     </thead>
@@ -359,6 +95,10 @@
                     <tr>
                         <td>{{ item.name }}</td>
                         <td class="text-end">{{ item.quantity|intcomma }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="2">No product data.</td>
                     </tr>
                     {% endfor %}
                     </tbody>
@@ -401,76 +141,61 @@
 <script>
     document.addEventListener("DOMContentLoaded", function () {
         if (typeof echarts === "undefined") return;
-        const countryElement = document.getElementById("dsCountryChart");
-        const categoryElement = document.getElementById("dsCategoryChart");
-        if (countryElement) {
-            const chart = echarts.init(countryElement);
+        const chartConfigs = [
+            {id: "dsCountryChart", labels: {{report.country_labels_json | safe}
+    },
+        values: {
+            {
+                report.country_values_json | safe
+            }
+        }
+    ,
+        series: "Transaction lines", axis
+    :
+        "Records"
+    },
+        {
+            id: "dsCategoryChart", labels
+        :
+            {
+                {
+                    report.category_labels_json | safe
+                }
+            }
+        ,
+            values: {
+                {
+                    report.category_values_json | safe
+                }
+            }
+        ,
+            series: "Average category spend", axis
+        :
+            "Average spend (%)"
+        }
+    ]
+        ;
+        chartConfigs.forEach(function (config) {
+            const element = document.getElementById(config.id);
+            if (!element) return;
+            const chart = echarts.init(element);
             chart.setOption({
                 tooltip: {trigger: "axis"},
-                grid: {left: 45, right: 20, top: 20, bottom: 75},
-                xAxis: {type: "category", data: {
-            {
-                report.country_labels_json | safe
-            }
-        },
-            axisLabel: {
-                rotate: 30
-            }
-        },
-            yAxis: {
-                type: "value", name
-            :
-                "Records"
-            }
-        ,
-            series: [{name: "Transaction lines", type: "bar", data: {{report.country_values_json | safe}
-        },
-            itemStyle: {
-                borderRadius: [5, 5, 0, 0]
-            }
-        }]
-        })
-            ;
+                grid: {left: 55, right: 20, top: 25, bottom: 75},
+                xAxis: {type: "category", data: config.labels, axisLabel: {rotate: 30, interval: 0}},
+                yAxis: {type: "value", name: config.axis},
+                series: [{
+                    name: config.series,
+                    type: "bar",
+                    data: config.values,
+                    barMaxWidth: 48,
+                    itemStyle: {borderRadius: [5, 5, 0, 0]}
+                }]
+            });
             window.addEventListener("resize", function () {
                 chart.resize();
             });
-        }
-        if (categoryElement) {
-            const chart = echarts.init(categoryElement);
-            chart.setOption({
-                tooltip: {
-                    trigger: "axis", valueFormatter: function (value) {
-                        return value + "%";
-                    }
-                },
-                grid: {left: 45, right: 20, top: 20, bottom: 65},
-                xAxis: {type: "category", data: {
-            {
-                report.category_labels_json | safe
-            }
-        },
-            axisLabel: {
-                rotate: 25
-            }
-        },
-            yAxis: {
-                type: "value", name
-            :
-                "Average spend (%)"
-            }
-        ,
-            series: [{name: "Average category spend", type: "bar", data: {{report.category_values_json | safe}
-        },
-            itemStyle: {
-                borderRadius: [5, 5, 0, 0]
-            }
-        }]
-        })
-            ;
-            window.addEventListener("resize", function () {
-                chart.resize();
-            });
-        }
+        });
     });
 </script>
 {% endif %}
