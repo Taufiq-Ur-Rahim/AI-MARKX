@@ -12,8 +12,15 @@
         <form class="row g-3 align-items-end" method="post">{% csrf_token %}
             <div class="col-md-5"><label class="form-label" for="model">Regression algorithm</label>
                 <select class="form-select" id="model" name="model">
-                    <option if selected_model== value="linear" {% if "linear" %}selected{% endif %}>Linear Regression</option>
-                    <option if selected_model== value="random_forest" {% if "random_forest" %}selected{% endif %}>Random Forest Regressor</option>
+                    <option value="linear"
+                        {% if selected_model == "linear" %}selected{% endif %}>
+                        Linear Regression
+                    </option>
+
+                    <option value="random_forest"
+                        {% if selected_model == "random_forest" %}selected{% endif %}>
+                        Random Forest Regressor
+                    </option>
                 </select>
             </div>
             <div class="col-md-4">
@@ -24,8 +31,8 @@
 </div>
 {% if result %}
 <div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
-    <div><h5 class="mb-1">{{ result.model_name }}</h5><small class="text-muted">Target: {{ result.target }} | Train: {{
-        result.train_count }} | Test: {{ result.test_count }}</small></div>
+    <div><h5 class="mb-1">{{ result.model_name }}</h5><small class="text-muted">
+        Target: {{ result.target }} | Train: {{ result.train_count }} | Test: {{ result.test_count }}</small></div>
     <span class="badge bg-success p-2">Evaluation completed</span></div>
 <div class="row g-3 mb-4">
     <div class="col-xl-3 col-md-6">

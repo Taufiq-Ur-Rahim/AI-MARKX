@@ -136,67 +136,121 @@
 </div>
 {% endif %}
 {% endblock %}
+
 {% block js %}
 {% if report %}
 <script>
-    document.addEventListener("DOMContentLoaded", function () {
-        if (typeof echarts === "undefined") return;
+(function () {
+
+    function renderDSCharts() {
+
+        // Use the ECharts library already loaded by base.html.
+        if (typeof window.echarts === "undefined") {
+            console.error("AI-MARKX: ECharts is not loaded.");
+            return;
+        }
+
         const chartConfigs = [
-            {id: "dsCountryChart", labels: {{report.country_labels_json | safe}
-    },
-        values: {
             {
-                report.country_values_json | safe
-            }
-        }
-    ,
-        series: "Transaction lines", axis
-    :
-        "Records"
-    },
-        {
-            id: "dsCategoryChart", labels
-        :
+                id: "dsCountryChart",
+                labels: {{ report.country_labels_json|safe }},
+                values: {{ report.country_values_json|safe }},
+                seriesName: "Transaction lines",
+                axisName: "Records"
+            },
             {
-                {
-                    report.category_labels_json | safe
-                }
+                id: "dsCategoryChart",
+                labels: {{ report.category_labels_json|safe }},
+                values: {{ report.category_values_json|safe }},
+                seriesName: "Average customer category spend",
+                axisName: "Average spend (%)"
             }
-        ,
-            values: {
-                {
-                    report.category_values_json | safe
-                }
-            }
-        ,
-            series: "Average category spend", axis
-        :
-            "Average spend (%)"
-        }
-    ]
-        ;
+        ];
+
         chartConfigs.forEach(function (config) {
+
             const element = document.getElementById(config.id);
-            if (!element) return;
-            const chart = echarts.init(element);
+
+            if (!element) {
+                console.warn("Chart container not found:", config.id);
+                return;
+            }
+
+            const chart =
+                window.echarts.getInstanceByDom(element) ||
+                window.echarts.init(element);
+
             chart.setOption({
-                tooltip: {trigger: "axis"},
-                grid: {left: 55, right: 20, top: 25, bottom: 75},
-                xAxis: {type: "category", data: config.labels, axisLabel: {rotate: 30, interval: 0}},
-                yAxis: {type: "value", name: config.axis},
+
+                tooltip: {
+                    trigger: "axis",
+                    axisPointer: {
+                        type: "shadow"
+                    }
+                },
+
+                grid: {
+                    left: 65,
+                    right: 25,
+                    top: 30,
+                    bottom: 85,
+                    containLabel: true
+                },
+
+                xAxis: {
+                    type: "category",
+                    data: config.labels,
+                    axisLabel: {
+                        interval: 0,
+                        rotate: 30,
+                        hideOverlap: true
+                    }
+                },
+
+                yAxis: {
+                    type: "value",
+                    name: config.axisName
+                },
+
                 series: [{
-                    name: config.series,
+                    name: config.seriesName,
                     type: "bar",
                     data: config.values,
                     barMaxWidth: 48,
-                    itemStyle: {borderRadius: [5, 5, 0, 0]}
+
+                    itemStyle: {
+                        borderRadius: [5, 5, 0, 0]
+                    },
+
+                    label: {
+                        show: true,
+                        position: "top"
+                    }
                 }]
+
             });
+
+            chart.resize();
+
             window.addEventListener("resize", function () {
                 chart.resize();
             });
+
         });
-    });
+
+        console.log("AI-MARKX: Data Science charts rendered successfully.");
+
+    }
+
+    // Same initialization approach as the working ML charts.
+    if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", renderDSCharts);
+    } else {
+        renderDSCharts();
+    }
+
+})();
 </script>
 {% endif %}
 {% endblock %}
+

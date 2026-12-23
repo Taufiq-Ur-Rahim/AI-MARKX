@@ -13,10 +13,15 @@
             <div class="col-md-5">
                 <label class="form-label" for="model">Classification algorithm</label>
                 <select class="form-select" id="model" name="model">
-                    <option if selected_model== value="logistic" {%
-                    "logistic" %}selected{% endif %}>Logistic Regression</option>
-                    <option if selected_model== value="random_forest" {%
-                    "random_forest" %}selected{% endif %}>Random Forest Classifier</option>
+                    <option value="logistic"
+                        {% if selected_model == "logistic" %}selected{% endif %}>
+                        Logistic Regression
+                    </option>
+
+                    <option value="random_forest"
+                        {% if selected_model == "random_forest" %}selected{% endif %}>
+                        Random Forest Classifier
+                    </option>
                 </select>
             </div>
             <div class="col-md-4">
