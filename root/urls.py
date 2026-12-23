@@ -29,6 +29,7 @@ urlpatterns += [
     path('', include('src.services.analytics.urls'), name="analytics"),
     path('', include('src.services.users.urls'), name="users"),
     path('', include('src.services.ml.urls'), name="ml"),
+    path('', include('src.services.ds.urls'), name="ds"),
 ]
 
 """ STATIC AND MEDIA FILES ----------------------------------------------------------------------------------------- """

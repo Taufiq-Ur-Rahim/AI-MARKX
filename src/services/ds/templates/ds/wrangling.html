@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block title %}AI-MARKX | Data Wrangling{% endblock %}
+{% block heading %}Data Wrangling{% endblock %}
+{% block subheading %}Data quality inspection and reproducible cleaning steps{% endblock %}
+{% block content %}
+{% if error %}
+<div class="alert alert-danger">{{ error }}</div>{% endif %}
+{% if report %}
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <div class="text-muted">Original rows</div>
+                <div class="fs-3 fw-bold">{{ report.original_rows|intcomma }}</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <div class="text-muted">Clean rows</div>
+                <div class="fs-3 fw-bold text-success">{{ report.clean_rows|intcomma }}</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <div class="text-muted">Removed rows</div>
+                <div class="fs-3 fw-bold text-danger">{{ report.removed_rows|intcomma }}</div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-header bg-transparent"><h5 class="mb-0">Sequential cleaning operations</h5></div>
+    <div class="table-responsive">
+        <table class="table table-hover mb-0">
+            <thead>
+            <tr>
+                <th>Operation</th>
+                <th>Rows removed</th>
+                <th>Rows remaining</th>
+            </tr>
+            </thead>
+            <tbody>{% for step in report.steps %}
+            <tr>
+                <td>{{ step.name }}</td>
+                <td>{{ step.removed|intcomma }}</td>
+                <td>{{ step.remaining|intcomma }}</td>
+            </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-header bg-transparent"><h5 class="mb-0">Missing values by column</h5></div>
+    <div class="table-responsive">
+        <table class="table table-sm table-hover mb-0">
+            <thead>
+            <tr>
+                <th>Column</th>
+                <th>Missing values</th>
+                <th>Percentage of raw rows</th>
+            </tr>
+            </thead>
+            <tbody>{% for item in report.missing_values %}
+            <tr>
+                <td>{{ item.column }}</td>
+                <td>{{ item.count|intcomma }}</td>
+                <td>{{ item.percentage }}%</td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="3">No columns found.</td>
+            </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+<div class="card border-0 shadow-sm">
+    <div class="card-header bg-transparent"><h5 class="mb-0">Cleaned transaction preview</h5><small class="text-muted">First
+        10 records after cleaning</small></div>
+    <div class="table-responsive">
+        <table class="table table-sm table-striped mb-0">
+            <thead>
+            <tr>{% for column in report.columns %}
+                <th>{{ column }}</th>
+                {% endfor %}
+            </tr>
+            </thead>
+            <tbody>{% for row in report.preview %}
+            <tr>{% for value in row %}
+                <td>{{ value|default_if_none:"—" }}</td>
+                {% endfor %}
+            </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

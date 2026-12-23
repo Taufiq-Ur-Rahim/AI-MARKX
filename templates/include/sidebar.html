@@ -5,7 +5,7 @@
         <!-- Logo -->
         <div class="logo-wrapper">
             <a href="{% url 'ml:dashboard' %}">
-                <img class="img-fluid" src="{% static 'dashboard/images/logo/logo.png' %}" alt="AI-MARKX">
+                <img alt="AI-MARKX" class="img-fluid" src="{% static 'dashboard/images/logo/logo.png' %}">
             </a>
             <div class="back-btn" id="sidebarToggle" title="Toggle Sidebar">
                 <i class="fa fa-angle-left"></i>
@@ -67,6 +67,29 @@
                                 <span>Run Analysis</span>
                             </a>
                         </li>
+                    </ul>
+                </li>
+
+                <!-- Data Science -->
+                <li class="menu-item has-submenu">
+                    <a class="menu-link" href="{% url 'ds:dashboard' %}">
+                        <i class="fa fa-chart-area menu-icon"></i>
+                        <span class="menu-text">Data Science</span>
+                        <i class="fa fa-chevron-down submenu-arrow"></i>
+                    </a>
+                    <ul class="submenu">
+                        <li><a href="{% url 'ds:dashboard' %}"><i class="fa fa-home"></i><span>DS Overview</span></a>
+                        </li>
+                        <li><a href="{% url 'ds:wrangling' %}"><i
+                                class="fa fa-filter"></i><span>Data Wrangling</span></a></li>
+                        <li><a href="{% url 'ds:eda' %}"><i
+                                class="fa fa-chart-pie"></i><span>Exploratory Analysis</span></a></li>
+                        <li><a href="{% url 'ds:preprocessing' %}"><i
+                                class="fa fa-sliders-h"></i><span>Preprocessing</span></a></li>
+                        <li><a href="{% url 'ds:classification' %}"><i class="fa fa-table"></i><span>Classification Metrics</span></a>
+                        </li>
+                        <li><a href="{% url 'ds:regression' %}"><i
+                                class="fa fa-chart-line"></i><span>Regression Metrics</span></a></li>
                     </ul>
                 </li>
 
@@ -559,15 +582,15 @@
 </style>
 
 <script>
-    document.addEventListener('DOMContentLoaded', function() {
+    document.addEventListener('DOMContentLoaded', function () {
         const sidebar = document.getElementById('sidebarWrapper');
         const toggleBtn = document.getElementById('sidebarToggle');
         const toggleIcon = toggleBtn ? toggleBtn.querySelector('i') : null;
         const pageWrapper = document.querySelector('.page-wrapper');
 
         // ===== SUBMENU TOGGLE =====
-        document.querySelectorAll('.has-submenu > .menu-link').forEach(function(link) {
-            link.addEventListener('click', function(e) {
+        document.querySelectorAll('.has-submenu > .menu-link').forEach(function (link) {
+            link.addEventListener('click', function (e) {
                 e.preventDefault();
                 const parent = this.closest('.menu-item');
                 if (parent) {
@@ -615,7 +638,7 @@
             void sidebar.offsetWidth;
 
             // Dispatch resize event for charts
-            setTimeout(function() {
+            setTimeout(function () {
                 window.dispatchEvent(new Event('resize'));
             }, 350);
         }
@@ -625,7 +648,7 @@
         }
 
         // ===== KEYBOARD SHORTCUT =====
-        document.addEventListener('keydown', function(e) {
+        document.addEventListener('keydown', function (e) {
             if ((e.ctrlKey || e.metaKey) && e.key === 'b') {
                 e.preventDefault();
                 toggleSidebar(e);
@@ -634,9 +657,9 @@
 
         // ===== FIX: Handle window resize =====
         let resizeTimer;
-        window.addEventListener('resize', function() {
+        window.addEventListener('resize', function () {
             clearTimeout(resizeTimer);
-            resizeTimer = setTimeout(function() {
+            resizeTimer = setTimeout(function () {
                 const isMobile = window.innerWidth < 992;
                 if (isMobile) {
                     // On mobile, remove padding

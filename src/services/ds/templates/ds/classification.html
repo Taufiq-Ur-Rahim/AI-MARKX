@@ -1,0 +1,166 @@
+{% extends "base.html" %}
+{% block title %}AI-MARKX | Classification Evaluation{% endblock %}
+{% block heading %}Classification Evaluation{% endblock %}
+{% block subheading %}Confusion matrix and classification performance metrics{% endblock %}
+{% block content %}
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-body"><h5>Run a classification experiment</h5>
+        <p class="text-muted">The target is High Value (top 20% by Monetary). Monetary and Avg Spend are excluded from
+            input features to avoid direct target leakage.</p>
+        <form class="row g-3 align-items-end" method="post">{% csrf_token %}
+            <div class="col-md-5"><label class="form-label" for="model">Classification algorithm</label><select
+                    class="form-select" id="model" name="model">
+                <option if selected_model== value="logistic" {%
+                'logistic' %}selected{% endif %}>Logistic Regression</option>
+                <option if selected_model== value="random_forest" {%
+                'random_forest' %}selected{% endif %}>Random Forest Classifier</option></select></div>
+            <div class="col-md-4">
+                <button class="btn btn-primary" type="submit"><i class="fa fa-play me-2"></i>Run Evaluation</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% if result %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+    <div><h5 class="mb-1">{{ result.model_name }}</h5><small class="text-muted">Train: {{ result.train_count }} | Test:
+        {{ result.test_count }} | High-value threshold: {{ result.threshold }}</small></div>
+    <span class="badge bg-success p-2">Evaluation completed</span></div>
+<div class="row g-3 mb-4">
+    <div class="col-xl-3 col-md-6">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body"><small class="text-muted">Accuracy</small>
+                <div class="fs-3 fw-bold">{{ result.accuracy|floatformat:4 }}</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-6">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body"><small class="text-muted">Precision</small>
+                <div class="fs-3 fw-bold">{{ result.precision|floatformat:4 }}</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-6">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body"><small class="text-muted">Recall</small>
+                <div class="fs-3 fw-bold">{{ result.recall|floatformat:4 }}</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-6">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body"><small class="text-muted">F1-score</small>
+                <div class="fs-3 fw-bold">{{ result.f1|floatformat:4 }}</div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="row g-3 mb-4">
+    <div class="col-lg-6">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-transparent"><h5 class="mb-0">Confusion Matrix</h5><small class="text-muted">Rows
+                = actual class; columns = predicted class</small></div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-bordered text-center align-middle">
+                        <thead>
+                        <tr>
+                            <th></th>
+                            <th>Predicted: Standard</th>
+                            <th>Predicted: High Value</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr>
+                            <th>Actual: Standard</th>
+                            <td class="table-success">
+                                <div class="fs-4 fw-bold">{{ result.tn }}</div>
+                                <small>True Negative (TN)</small></td>
+                            <td class="table-warning">
+                                <div class="fs-4 fw-bold">{{ result.fp }}</div>
+                                <small>False Positive (FP)</small></td>
+                        </tr>
+                        <tr>
+                            <th>Actual: High Value</th>
+                            <td class="table-warning">
+                                <div class="fs-4 fw-bold">{{ result.fn }}</div>
+                                <small>False Negative (FN)</small></td>
+                            <td class="table-success">
+                                <div class="fs-4 fw-bold">{{ result.tp }}</div>
+                                <small>True Positive (TP)</small></td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <p class="text-muted small mb-0">Correct predictions are on the diagonal (TN and TP). Off-diagonal
+                    values are classification errors.</p></div>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-transparent"><h5 class="mb-0">Additional metrics</h5></div>
+            <div class="table-responsive">
+                <table class="table mb-0">
+                    <tbody>
+                    <tr>
+                        <th>Specificity</th>
+                        <td class="text-end">{{ result.specificity|floatformat:4 }}</td>
+                    </tr>
+                    <tr>
+                        <th>ROC-AUC</th>
+                        <td class="text-end">{% if result.roc_auc != None %}{{ result.roc_auc|floatformat:4 }}{% else
+                            %}Not available{% endif %}
+                        </td>
+                    </tr>
+                    <tr>
+                        <th>Training records</th>
+                        <td class="text-end">{{ result.train_count }}</td>
+                    </tr>
+                    <tr>
+                        <th>Testing records</th>
+                        <td class="text-end">{{ result.test_count }}</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-header bg-transparent"><h5 class="mb-0">Per-class performance</h5></div>
+    <div class="table-responsive">
+        <table class="table table-hover mb-0">
+            <thead>
+            <tr>
+                <th>Class</th>
+                <th>Precision</th>
+                <th>Recall</th>
+                <th>F1-score</th>
+                <th>Support</th>
+            </tr>
+            </thead>
+            <tbody>{% for row in result.class_report %}
+            <tr>
+                <th>{{ row.label }}</th>
+                <td>{{ row.precision|floatformat:4 }}</td>
+                <td>{{ row.recall|floatformat:4 }}</td>
+                <td>{{ row.f1|floatformat:4 }}</td>
+                <td>{{ row.support }}</td>
+            </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+<div class="card border-0 shadow-sm">
+    <div class="card-header bg-transparent"><h5 class="mb-0">Feature columns</h5></div>
+    <div class="card-body">{% for feature in result.features %}<span
+            class="badge bg-light text-dark border me-1 mb-2 p-2">{{ feature }}</span>{% endfor %}
+    </div>
+</div>
+{% endif %}
+<div class="alert alert-info mt-4 mb-0"><strong>Metric definitions:</strong> Accuracy = (TP + TN) / all predictions.
+    Precision = TP / (TP + FP). Recall/Sensitivity = TP / (TP + FN). Specificity = TN / (TN + FP). F1-score is the
+    harmonic mean of precision and recall.
+</div>
+{% endblock %}

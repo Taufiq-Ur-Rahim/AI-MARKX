@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block title %}AI-MARKX | Data Science{% endblock %}
+{% block heading %}Data Science Workspace{% endblock %}
+{% block subheading %}Explore, clean, prepare and evaluate your customer data{% endblock %}
+{% block content %}
+{% if error %}
+<div class="alert alert-danger">{{ error }}</div>{% endif %}
+{% if overview %}
+<div class="row g-3 mb-4">
+    <div class="col-xl-3 col-md-6">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <div class="text-muted small">Raw transactions</div>
+                <div class="fs-3 fw-bold">{{ overview.raw_rows|intcomma }}</div>
+                <small class="text-muted">{{ overview.dataset_name }}</small></div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-6">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <div class="text-muted small">Clean transactions</div>
+                <div class="fs-3 fw-bold">{{ overview.clean_rows|intcomma }}</div>
+                <small class="text-success">After wrangling</small></div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-6">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <div class="text-muted small">Customer records</div>
+                <div class="fs-3 fw-bold">{{ overview.customer_count|intcomma }}</div>
+                <small class="text-muted">Engineered customer-level dataset</small></div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-6">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <div class="text-muted small">Columns / missing cells</div>
+                <div class="fs-3 fw-bold">{{ overview.column_count }} / {{ overview.missing_cells|intcomma }}</div>
+                <small class="text-muted">Raw dataset quality overview</small></div>
+        </div>
+    </div>
+</div>
+{% endif %}
+<div class="row g-3">
+    <div class="col-lg-6">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body"><h5><i class="fa fa-filter me-2 text-primary"></i>Data Wrangling</h5>
+                <p class="text-muted">Inspect missing values, duplicates, cancelled invoices, invalid quantities and
+                    cleaning results.</p><a class="btn btn-primary" href="{% url 'ds:wrangling' %}">Open Wrangling</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body"><h5><i class="fa fa-chart-area me-2 text-success"></i>Exploratory Data Analysis</h5>
+                <p class="text-muted">Review descriptive statistics, customer behavior, top countries, products and
+                    correlations.</p><a class="btn btn-primary" href="{% url 'ds:eda' %}">Explore Dataset</a></div>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body"><h5><i class="fa fa-sliders-h me-2 text-info"></i>Data Preprocessing</h5>
+                <p class="text-muted">Review engineered features, missing-value handling, scaling and train/test
+                    preparation.</p><a class="btn btn-primary" href="{% url 'ds:preprocessing' %}">Open
+                    Preprocessing</a></div>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body"><h5><i class="fa fa-table me-2 text-warning"></i>Classification Evaluation</h5>
+                <p class="text-muted">Run Logistic Regression or Random Forest and inspect the confusion matrix and
+                    classification metrics.</p><a class="btn btn-primary" href="{% url 'ds:classification' %}">Evaluate
+                    Classifiers</a></div>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body"><h5><i class="fa fa-chart-line me-2 text-danger"></i>Regression Evaluation</h5>
+                <p class="text-muted">Run Linear Regression or Random Forest Regression and compare MAE, MSE, RMSE and
+                    R².</p><a class="btn btn-primary" href="{% url 'ds:regression' %}">Evaluate Regressors</a></div>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body"><h5><i class="fa fa-brain me-2 text-secondary"></i>Existing Machine Learning</h5>
+                <p class="text-muted">Continue using your existing PCA/LDA, classifiers, regressors, customer
+                    predictions and RL workflows.</p><a class="btn btn-outline-primary" href="{% url 'ml:dashboard' %}">Open
+                    ML Dashboard</a></div>
+        </div>
+    </div>
+</div>
+<div class="alert alert-info mt-4 mb-0"><strong>Dataset safety:</strong> These Data Science pages analyse the repository
+    dataset and calculate results on demand. They do not delete or overwrite existing customer records, trained model
+    files or notebook outputs.
+</div>
+{% endblock %}

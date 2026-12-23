@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block title %}AI-MARKX | Data Preprocessing{% endblock %}
+{% block heading %}Data Preprocessing{% endblock %}
+{% block subheading %}Feature engineering, missing-value handling and model-ready data{% endblock %}
+{% block content %}
+{% if error %}
+<div class="alert alert-danger">{{ error }}</div>{% endif %}
+{% if report %}
+<div class="row g-3 mb-4">
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body"><small class="text-muted">Raw transaction rows</small>
+                <div class="fs-3 fw-bold">{{ report.raw_rows|intcomma }}</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body"><small class="text-muted">Clean transaction rows</small>
+                <div class="fs-3 fw-bold">{{ report.clean_rows|intcomma }}</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body"><small class="text-muted">Customer feature rows</small>
+                <div class="fs-3 fw-bold">{{ report.customer_rows|intcomma }}</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body"><small class="text-muted">Engineered features</small>
+                <div class="fs-3 fw-bold">{{ report.feature_count }}</div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="row g-3 mb-4">
+    <div class="col-lg-7">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-transparent"><h5 class="mb-0">Preprocessing operations</h5></div>
+            <div class="card-body">
+                <ol class="mb-0">
+                    <li class="mb-2">Remove duplicate transaction rows.</li>
+                    <li class="mb-2">Remove rows with missing CustomerID and cancelled invoices.</li>
+                    <li class="mb-2">Remove non-positive or invalid Quantity and UnitPrice values.</li>
+                    <li class="mb-2">Convert InvoiceDate to datetime and calculate TotalPrice.</li>
+                    <li class="mb-2">Aggregate transactions into customer-level RFM features: Recency, Frequency and
+                        Monetary.
+                    </li>
+                    <li class="mb-2">Engineer product diversity, average spend and category-spend percentages.</li>
+                    <li class="mb-2">Use median imputation and scaling inside the model training pipeline; fit
+                        preprocessing on training data only.
+                    </li>
+                </ol>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-5">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-transparent"><h5 class="mb-0">Train/test preparation</h5></div>
+            <div class="card-body">
+                <div class="d-flex justify-content-between mb-2"><span>Training records (80%)</span><strong>{{
+                    report.train_count|intcomma }}</strong></div>
+                <div class="progress mb-3" style="height:10px">
+                    <div class="progress-bar" role="progressbar" style="width:80%"></div>
+                </div>
+                <div class="d-flex justify-content-between mb-2"><span>Testing records (20%)</span><strong>{{
+                    report.test_count|intcomma }}</strong></div>
+                <div class="progress" style="height:10px">
+                    <div class="progress-bar bg-info" role="progressbar" style="width:20%"></div>
+                </div>
+                <p class="text-muted small mt-3 mb-0">The evaluation pages create a reproducible 80/20 split with
+                    random_state=42.</p></div>
+        </div>
+    </div>
+</div>
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-header bg-transparent"><h5 class="mb-0">Feature columns used for modeling</h5></div>
+    <div class="card-body">{% for feature in report.features %}<span
+            class="badge bg-light text-dark border me-1 mb-2 p-2">{{ feature }}</span>{% endfor %}
+    </div>
+</div>
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-header bg-transparent"><h5 class="mb-0">Missing values in engineered features</h5></div>
+    <div class="table-responsive">
+        <table class="table table-sm mb-0">
+            <thead>
+            <tr>
+                <th>Feature</th>
+                <th>Missing values</th>
+            </tr>
+            </thead>
+            <tbody>{% for item in report.missing_features %}
+            <tr>
+                <td>{{ item.feature }}</td>
+                <td>{{ item.missing }}</td>
+            </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+<div class="card border-0 shadow-sm">
+    <div class="card-header bg-transparent"><h5 class="mb-0">Customer feature preview</h5></div>
+    <div class="table-responsive">
+        <table class="table table-sm table-hover mb-0">
+            <thead>
+            <tr>
+                <th>Customer ID</th>
+                <th>Recency</th>
+                <th>Frequency</th>
+                <th>Monetary</th>
+                <th>Product diversity</th>
+            </tr>
+            </thead>
+            <tbody>{% for row in report.sample %}
+            <tr>
+                <td>{{ row.customer_id }}</td>
+                <td>{{ row.recency }}</td>
+                <td>{{ row.frequency }}</td>
+                <td>{{ row.monetary|floatformat:2|intcomma }}</td>
+                <td>{{ row.product_diversity }}</td>
+            </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
