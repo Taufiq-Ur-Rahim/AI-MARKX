@@ -52,13 +52,9 @@
 </div>
 <div class="tap-top"><i data-feather="chevrons-up"></i></div>
 <div class="page-wrapper compact-wrapper" id="pageWrapper">
-    {% include 'include/header.html' %}
     <div class="page-body-wrapper">
-        {% if request.user.role == "owner" or request.user.role == "branch_owner" %}
-            {% include 'include/sidebar_factory.html' %}
-        {% else %}
-            {% include 'include/sidebar.html' %}
-        {% endif %}
+    {% include 'include/header.html' %}
+        {% include 'include/sidebar.html' %}
         <div class="page-body">
             <div class="container-fluid mt-4">
                 {% block content %}

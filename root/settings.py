@@ -85,6 +85,7 @@ INSTALLED_APPS = [
     'src.services.users.apps.UsersConfig',
     'src.services.analytics.apps.AnalyticsConfig',
     'src.services.ml.apps.MlConfig',
+    'src.services.ds.apps.DSConfig',
 
     # WEB APPS
     'src.apps.whisper.apps.WhisperConfig',
